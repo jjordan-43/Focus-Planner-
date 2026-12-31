@@ -1,10 +1,1127 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Focus Planner</title><link rel="icon" href="phone/icons/icon-192.png">
-<style>body{margin:0;background:#FAF6EF;color:#242220;font:16px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
-.w{max-width:460px;width:100%}h1{margin:0 0 4px}p{color:#8A8178;margin:0 0 20px}
-a{display:block;background:#fff;border:1px solid #D9D2C8;border-radius:12px;padding:16px 18px;margin-bottom:12px;text-decoration:none;color:inherit}
-a b{display:block;font-size:18px}a span{color:#8A8178;font-size:14px}a.rec{border:2px solid #42596A;background:#E9EEF1}</style></head>
-<body><div class="w"><h1>Focus Planner</h1><p>Two installs, one sync file format. Open the one for this device and install it.</p>
-<a id="p" href="phone/"><b>Android phone</b><span>Bottom navigation, quick-add button, swipe between days</span></a>
-<a id="d" href="desktop/"><b>Laptop or desktop</b><span>Two-column day page, keyboard shortcuts, wide week grid</span></a></div>
-<script>var ph=/Android.*Mobile|iPhone/i.test(navigator.userAgent);document.getElementById(ph?'p':'d').className='rec';</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus Planner</title>
+<meta name="theme-color" content="#7C93A0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --ivory:#FAF6EF; --ink:#242220; --muted:#8A8178; --line:#D9D2C8; --faint:#EAE4DA; --card:#FFFFFF;
+  --sage:#A9AF97; --sage-d:#5F684E; --sage-l:#EEF1E9;
+  --taupe:#C9B8A6; --taupe-d:#7C6A56; --taupe-l:#F5EEE7;
+  --blue:#7C93A0; --blue-d:#42596A; --blue-l:#E9EEF1;
+  --accent:var(--blue); --accent-d:var(--blue-d); --accent-l:var(--blue-l);
+  --danger:#A8432D; --ok:#4F7A52;
+}
+body[data-section="month"]{--accent:var(--sage);--accent-d:var(--sage-d);--accent-l:var(--sage-l)}
+body[data-section="week"]{--accent:var(--taupe);--accent-d:var(--taupe-d);--accent-l:var(--taupe-l)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ivory);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+
+/* navigation */
+.side{width:210px;flex:0 0 210px;background:#fff;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;font-weight:800;font-size:16px}
+.brand .mk{width:30px;height:30px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 4px var(--taupe-l),0 0 0 5px var(--taupe)}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;background:none;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px;text-align:left;width:100%;position:relative}
+.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.nav:hover{background:var(--faint);color:var(--ink)}
+.nav.active{background:var(--accent-l);color:var(--accent-d);font-weight:800}
+.nav .dot{position:absolute;top:7px;left:26px;width:9px;height:9px;border-radius:50%;background:var(--danger);border:2px solid #fff;display:none}
+.nav .dot.on{display:block}
+.main{flex:1;min-width:0;padding:22px 28px 60px;max-width:1260px}
+
+/* shared bits */
+.band{background:var(--accent);border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.band h1{margin:0;font-size:21px;letter-spacing:.01em}
+.band .sub{font-size:12.5px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 14px}
+.bar .grow{flex:1}
+.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:9px;font-weight:700;font-size:13.5px;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent-d)}
+.btn.pri{background:var(--accent-d);border-color:var(--accent-d);color:#fff}
+.btn.danger{color:var(--danger)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-d);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 .hint{font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);font-size:12px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.banner{border-radius:9px;padding:9px 14px;margin:10px 0;font-size:13.5px;font-weight:600}
+.banner.hol{background:var(--taupe-l);color:var(--taupe-d);border:1px solid var(--taupe)}
+.banner.info{background:var(--blue-l);color:var(--blue-d);border:1px solid var(--blue)}
+.banner.warn{background:#FBEFE9;color:var(--danger);border:1px solid #E7B9A9}
+
+/* rows */
+.row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--faint);min-height:40px}
+.row:last-child{border-bottom:0}
+.row.done .rt{text-decoration:line-through;color:var(--muted)}
+.chk{width:22px;height:22px;border:1.8px solid var(--ink);border-radius:6px;background:#fff;flex:0 0 auto;padding:0;display:flex;align-items:center;justify-content:center}
+.chk svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:none}
+.chk.on{background:var(--accent-d);border-color:var(--accent-d)}
+.chk.on svg{display:block}
+.chk:disabled{opacity:.4}
+.rt{flex:1;min-width:0;text-align:left;border:0;background:none;padding:6px 0;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.ptag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;min-width:32px;min-height:30px;font-weight:700;color:var(--accent-d)}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input,.add select{flex:1;min-width:0;border:1px dashed var(--line);background:transparent;border-radius:8px;padding:8px 10px;min-height:38px}
+.add select{flex:0 0 38%}
+.add input:focus,.add select:focus{outline:2px solid var(--accent);border-style:solid}
+.field{margin-bottom:12px}
+.field label,.lbl{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.field input[type=text],.field input[type=date],.field input[type=time],.field select,.field textarea,.inp{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-height:38px}
+.field textarea,textarea.inp{min-height:90px;resize:vertical}
+.inl{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.inl input{width:18px;height:18px}
+
+/* day */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two>.card{margin-bottom:0}
+.mainthing{border:2px solid var(--blue-d);background:var(--blue-l);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.mainthing h2{margin:0 0 8px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-d)}
+.mainrow{display:flex;align-items:center;gap:10px}
+.mainrow input[type=text]{flex:1;min-width:0;border:0;border-bottom:1.5px solid var(--blue);background:transparent;padding:8px 2px;font-size:16px}
+.mainrow select{max-width:34%;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;min-height:36px}
+.anchor{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px;background:#fff}
+.ahead{background:var(--blue);padding:9px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.ahead b{font-size:13px}
+.ahead label{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.ahead label.grow{flex:1;min-width:160px}
+.ahead input{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:3px 2px;min-height:28px;min-width:0;width:100%}
+.ahead input[type=time]{width:auto}
+.abody{padding:8px 14px 12px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 18px;padding:4px 0 8px;border-bottom:1px dashed var(--line);margin-bottom:4px}
+.ck{display:flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;font-weight:600;color:var(--blue-d)}
+.carry{border:1.5px solid var(--blue-d);background:var(--blue-l);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.carry h2{color:var(--blue-d);margin:0 0 8px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+textarea.notes{width:100%;min-height:200px;border:1px solid var(--line);border-radius:8px;padding:10px;background:repeating-linear-gradient(#fff,#fff 27px,var(--faint) 28px);line-height:28px;resize:vertical}
+.stepline{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.stepline select,.stepline input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;min-height:36px}
+
+/* week */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wkday{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.wkday.today{outline:2px solid var(--taupe-d)}
+.wkday h3{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;gap:6px}
+.wkday h3 span{font-weight:500;color:var(--muted)}
+.wkhol{font-size:11px;background:var(--taupe-l);color:var(--taupe-d);border-radius:6px;padding:2px 6px;margin-bottom:4px;font-weight:700}
+.sect{margin-top:8px}
+.sect .lbl{font-size:10.5px;color:var(--taupe-d);margin-bottom:2px;display:flex;justify-content:space-between}
+.sect.t3{background:var(--taupe-l);border-radius:8px;padding:4px 6px}
+.wkday .row{min-height:34px;padding:2px 0;gap:6px}
+.wkday .rt{font-size:13px;padding:3px 0}
+.wkday .chk{width:18px;height:18px;border-radius:5px}
+.wkday .chk svg{width:11px;height:11px}
+.wkday .add{margin-top:4px}
+.wkday .add input{padding:4px 6px;min-height:30px;font-size:13px}
+.pin{font-size:11px;color:var(--sage-d);font-weight:800}
+.parking{border:1.5px dashed var(--taupe-d);border-radius:10px;padding:12px 14px;margin-top:12px;background:#fff}
+
+/* month */
+.mrow{display:grid;grid-template-columns:26px 74px 1fr auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--faint)}
+.mrow:last-child{border-bottom:0}
+.mrow .d{font-weight:800;font-size:13px;color:var(--sage-d)}
+.mrow.hol{background:var(--sage-l);margin:0 -16px;padding:6px 16px}
+.mrow .wait{font-size:12px;color:var(--taupe-d);font-weight:700}
+
+/* projects & reports */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pgrid .card{margin:0}
+.prog{height:7px;border-radius:99px;background:var(--faint);overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--sage-d)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--taupe-l);border-radius:9px;padding:10px 12px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:11.5px;color:var(--taupe-d);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tl{position:relative;height:62px;margin:10px 8px 6px}
+.tl .track{position:absolute;left:0;right:0;top:30px;height:3px;background:var(--line);border-radius:2px}
+.tl .pt{position:absolute;top:23px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.tl .mk{position:absolute;top:6px;margin-left:-1px;border-left:2px solid var(--ink);height:44px;font-size:10.5px;font-weight:800;padding-left:4px;white-space:nowrap}
+.tl .mk.today{border-color:var(--blue-d);color:var(--blue-d);top:10px}
+.tlend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin:0 8px 12px}
+table.rep{width:100%;border-collapse:collapse;font-size:13px}
+table.rep th{text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}
+table.rep td{padding:7px 8px;border-bottom:1px solid var(--faint);vertical-align:top}
+.pill{font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px}
+.pill.done{background:#E3F0E4;color:var(--ok)}
+.pill.open{background:var(--taupe-l);color:var(--taupe-d)}
+.scroll{overflow-x:auto}
+
+/* sync & guide */
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--muted);font-weight:700}
+.kv dd{margin:0}
+ol.steps{margin:6px 0 0;padding-left:20px}
+ol.steps li{margin:5px 0}
+.gcards{display:grid;gap:12px;margin-bottom:14px}
+.gc{display:grid;grid-template-columns:96px 1fr;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gc .l{padding:14px 12px;font-weight:800;font-size:17px}
+.gc .b{padding:12px 16px;font-size:13.5px}
+.gc .b h3{margin:0 0 4px;font-size:13px;letter-spacing:.04em}
+.gc.m .l{background:var(--sage)} .gc.w .l{background:var(--taupe)} .gc.d .l{background:var(--blue)}
+table.hol{width:100%;border-collapse:collapse;font-size:13.5px}
+table.hol td{padding:7px 8px;border-bottom:1px solid var(--faint)}
+table.hol td:first-child{font-weight:800;white-space:nowrap}
+
+/* modal & toast */
+.ov{position:fixed;inset:0;background:rgba(36,34,32,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+.ov.open{display:flex}
+.md{background:#fff;border-radius:14px;width:100%;max-width:470px;max-height:92vh;overflow:auto;padding:20px}
+.md h3{margin:0 0 12px;font-size:17px}
+.md .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.cmp{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+.cmp td,.cmp th{padding:6px 8px;border-bottom:1px solid var(--faint);text-align:left;vertical-align:top}
+.cmp th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.ok{color:var(--ok);font-weight:800}.no{color:var(--danger);font-weight:800}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.sel{border-color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;max-width:90vw;display:none;z-index:70;text-align:center}
+
+/* extras shared */
+.from{font-size:11px;color:var(--taupe-d);background:var(--taupe-l);border-radius:99px;padding:1px 8px;white-space:nowrap;font-weight:700}
+.banner.rest{background:var(--sage-l);color:var(--sage-d);border:1px solid var(--sage)}
+.restpill{font-style:normal;font-size:10px;font-weight:800;background:var(--sage-l);color:var(--sage-d);border-radius:99px;padding:0 6px;margin-left:2px}
+details.card>summary{cursor:pointer;font-weight:800;list-style:none;padding:2px 0}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:"▸ ";color:var(--accent-d)}
+details.card[open]>summary::before{content:"▾ "}
+details.card[open]>summary{margin-bottom:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chip{flex:1 0 auto;min-width:46px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 4px;text-align:center;font-weight:700;font-size:12px;color:var(--muted)}
+.chip b{display:block;font-size:18px;color:var(--ink)}
+.chip.sel{background:var(--taupe-d);border-color:var(--taupe-d);color:#fff}.chip.sel b{color:#fff}
+.chip.rest:not(.sel){background:var(--sage-l)}
+.moreic svg{width:26px;height:26px;fill:none;stroke:var(--accent-d);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+kbd.kbd{margin-left:auto;border:1px solid var(--line);border-radius:5px;padding:0 6px;font:600 11px/18px inherit;color:var(--muted);background:#fff}
+.fab{display:none}
+.shortcuts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}
+.shortcuts kbd{border:1px solid var(--line);border-radius:5px;padding:0 7px;background:#fff;font-weight:700}
+
+/* DESKTOP install */
+body[data-mode="desktop"] .dgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1150px){body[data-mode="desktop"] .dgrid{display:block}}
+@media (max-width:1000px){body[data-mode="desktop"] .wk{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+
+/* PHONE install */
+body[data-mode="phone"] .app{display:block}
+body[data-mode="phone"] .side{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:30;gap:0;overflow:visible}
+body[data-mode="phone"] .brand{display:none}
+body[data-mode="phone"] .nav{flex-direction:column;gap:2px;padding:6px 2px;font-size:11px;justify-content:center;text-align:center;flex:1;min-width:0;min-height:54px}
+body[data-mode="phone"] .nav .dot{left:auto;right:calc(50% - 20px);top:4px}
+body[data-mode="phone"] .main{padding:12px 12px 150px}
+body[data-mode="phone"] .wk{display:block}
+body[data-mode="phone"] .wkday{padding:12px}
+body[data-mode="phone"] .wkday .rt{font-size:15px}
+body[data-mode="phone"] .wkday .add input{min-height:44px;font-size:16px}
+body[data-mode="phone"] .wkday .chk{width:26px;height:26px}
+body[data-mode="phone"] .two{grid-template-columns:1fr}
+body[data-mode="phone"] .mrow{grid-template-columns:30px 62px 1fr auto}
+body[data-mode="phone"] .mrow .ptag{display:none}
+body[data-mode="phone"] .kv{grid-template-columns:1fr}
+body[data-mode="phone"] .gc{grid-template-columns:1fr}
+body[data-mode="phone"] .add select{flex:0 0 42%}
+body[data-mode="phone"] .btn{min-height:46px;padding:10px 16px;font-size:15px}
+body[data-mode="phone"] .btn.sm{min-height:40px}
+body[data-mode="phone"] .bar>.btn{flex:1}
+body[data-mode="phone"] .chk{width:28px;height:28px;border-radius:8px}
+body[data-mode="phone"] .chk svg{width:18px;height:18px}
+body[data-mode="phone"] .row{min-height:54px;gap:12px}
+body[data-mode="phone"] .rt{font-size:16px;padding:10px 0}
+body[data-mode="phone"] .mini{min-width:44px;min-height:44px}
+body[data-mode="phone"] input,body[data-mode="phone"] select,body[data-mode="phone"] textarea{font-size:16px}
+body[data-mode="phone"] .add input,body[data-mode="phone"] .add select{min-height:46px}
+body[data-mode="phone"] .band h1{font-size:19px}
+body[data-mode="phone"] .ck{min-height:44px}
+body[data-mode="phone"] .ahead label.grow{min-width:100%}
+body[data-mode="phone"] .fab{display:flex;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--blue-d);color:#fff;font-size:32px;line-height:1;border:0;box-shadow:0 4px 14px rgba(0,0,0,.28);z-index:40;align-items:center;justify-content:center}
+body[data-mode="phone"] #toast{bottom:150px}
+body[data-mode="phone"] .md{max-width:none;border-radius:16px 16px 0 0;align-self:flex-end}
+body[data-mode="phone"] .ov{align-items:flex-end;padding:0}
+body[data-mode="phone"] .shortcuts{display:none}
+body[data-mode="phone"] .mainrow{flex-wrap:wrap}
+body[data-mode="phone"] .mainrow input[type=text]{flex:1 1 0;min-width:0}
+body[data-mode="phone"] .mainrow select{max-width:none;flex:1 1 100%}
+@media print{
+  .side,.noprint,#toast,.ov{display:none!important}
+  body{background:#fff}.main{padding:0;max-width:none}
+  .card{break-inside:avoid;border-color:#bbb}
+}
+</style>
+</head>
+<body data-section="day" data-mode="phone">
+<div class="app">
+  <nav class="side" id="nav"></nav>
+  <main class="main" id="main"></main>
+</div>
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<div id="toast" role="status"></div>
+<button class="fab noprint" id="fab" aria-label="Quick add">+</button>
+<input type="file" id="syncfile" accept=".json,application/json" hidden>
+
+<script>
+(() => {
+'use strict';
+const MODE = document.body.dataset.mode === 'phone' ? 'phone' : 'desktop';
+
+/* ============================== helpers ============================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const monday = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+const uid = () => Math.random().toString(36).slice(2, 10);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const fmtDay = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const fmtShort = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtLong = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtStamp = ms => ms ? new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'never';
+const fmtBytes = n => n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`;
+const exactBytes = n => `${fmtBytes(n)} (${n.toLocaleString('en-GB')} bytes)`;
+const enc = new TextEncoder();
+const sizeOf = data => enc.encode(JSON.stringify(data)).length;
+
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+const IC = {
+  day:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  week:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4"/></svg>',
+  month:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  projects:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+  report:'<svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M9 14v4M13 11v7M17 16v2"/></svg>',
+  sync:'<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg>',
+  guide:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>',
+  more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+};
+const NAV_DESKTOP = [['day','Today'],['week','Week'],['month','Month'],['projects','Projects'],['report','Reports'],['sync','Sync'],['guide','Guide']];
+const NAV_PHONE = [['day','Today'],['week','Week'],['month','Month'],['projects','Projects'],['more','More']];
+const navItems = () => MODE === 'phone' ? NAV_PHONE : NAV_DESKTOP;
+const SEC = { day:'day', week:'week', month:'month', projects:'day', report:'week', sync:'month', guide:'day', more:'day' };
+const PCOLORS = ['#5F684E','#A8432D','#7C6A56','#42596A','#7A4F8C','#B0537A','#3F7D5A','#5A6470'];
+
+/* 2027 public holidays, Trinidad and Tobago (same list as the printed planner) */
+const HOLIDAYS = [
+  { d:'2027-01-01', name:"New Year's Day" },
+  { d:'2027-03-09', alt:'2027-03-10', name:'Eid ul-Fitr (TBC)', text:'Tue 9 or Wed 10 Mar', note:'Set by moon sighting' },
+  { d:'2027-03-26', name:'Good Friday' },
+  { d:'2027-03-29', name:'Easter Monday' },
+  { d:'2027-03-30', name:'Spiritual Baptist Liberation Day' },
+  { d:'2027-05-27', name:'Corpus Christi' },
+  { d:'2027-05-30', obs:'2027-05-31', name:'Indian Arrival Day' },
+  { d:'2027-06-19', name:'Labour Day' },
+  { d:'2027-08-01', obs:'2027-08-02', name:'African Emancipation Day' },
+  { d:'2027-08-31', name:'Independence Day' },
+  { d:'2027-09-24', name:'Republic Day' },
+  { d:'2027-10-28', name:'Divali (TBC)', note:'Confirmed nearer the time' },
+  { d:'2027-12-25', name:'Christmas Day' },
+  { d:'2027-12-26', obs:'2027-12-27', name:'Boxing Day' }
+];
+const HOL = {};
+HOLIDAYS.forEach(h => {
+  (HOL[h.d] = HOL[h.d] || []).push(h.name);
+  if (h.alt) (HOL[h.alt] = HOL[h.alt] || []).push(h.name + ' (or this day)');
+  if (h.obs) (HOL[h.obs] = HOL[h.obs] || []).push(h.name + ' (observed)');
+});
+const holText = h => h.text || parse(h.d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
+
+/* ============================== state ============================== */
+const KEY = 'focus_planner_v2', UNDO = 'focus_planner_v2_undo';
+const emptyData = () => ({ projects: [], tasks: [], dayMeta: {}, weekMeta: {}, notes: {} });
+function cleanData(d) {
+  const o = emptyData();
+  d = d && typeof d === 'object' ? d : {};
+  ['projects', 'tasks'].forEach(k => { o[k] = Array.isArray(d[k]) ? d[k].filter(x => x && typeof x === 'object') : []; });
+  ['dayMeta', 'weekMeta', 'notes'].forEach(k => { o[k] = d[k] && typeof d[k] === 'object' && !Array.isArray(d[k]) ? d[k] : {}; });
+  o.tasks.forEach(t => {
+    if (t.type !== 'day') return;
+    if (!Array.isArray(t.trail)) t.trail = [];
+    if (t.kind === 'tomorrow' && t.dayKey && !t.migrated) { t.trail.push(t.dayKey); t.dayKey = key(addDays(parse(t.dayKey), 1)); t.kind = 'carry'; t.migrated = true; }
+  });
+  return o;
+}
+function guessDevice() {
+  const u = navigator.userAgent;
+  if (/Android/i.test(u)) return /Mobile/i.test(u) ? 'Android phone' : 'Android tablet';
+  if (/iPhone/i.test(u)) return 'iPhone';
+  if (/iPad/i.test(u)) return 'iPad';
+  if (/Windows/i.test(u)) return 'Windows laptop';
+  if (/Mac/i.test(u)) return 'Mac laptop';
+  if (/Linux|CrOS/i.test(u)) return 'Linux or Chromebook';
+  return 'My device';
+}
+function loadState() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!s || !s.meta || !s.data) s = { meta: {}, data: emptyData() };
+  const m = s.meta;
+  m.deviceId = m.deviceId || (uid() + uid());
+  m.deviceName = m.deviceName || guessDevice();
+  m.updatedAt = Number(m.updatedAt) || 0;
+  m.lastSyncedUpdatedAt = Number(m.lastSyncedUpdatedAt) || 0;
+  m.lastExportedUpdatedAt = Number(m.lastExportedUpdatedAt) || 0;
+  s.data = cleanData(s.data);
+  return s;
+}
+let S = loadState();
+const V = { view: 'day', day: new Date(), weekStart: monday(new Date()), month: new Date(), reportProject: null, refocus: null, wkDay: null, restOpen: false };
+V.day.setHours(0, 0, 0, 0);
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('Could not save on this device. Storage may be full or blocked.'); }
+}
+function touch() { S.meta.updatedAt = Date.now(); save(); refreshDot(); }
+function mutate(fn, noRender) { fn(S.data); touch(); if (!noRender) render(); }
+const todayKey = () => key(new Date());
+const hasTrail = t => !!(t.trail && t.trail.length);
+/* Unfinished day tasks move forward one day at a time (weekends included) until they land on today. */
+function rollForward() {
+  const tk = todayKey(); let moved = 0;
+  S.data.tasks.forEach(t => {
+    if (t.type !== 'day' || t.status === 'done' || !t.dayKey || t.dayKey >= tk) return;
+    t.trail = Array.isArray(t.trail) ? t.trail : [];
+    let d = parse(t.dayKey);
+    for (let i = 0; i < 800 && key(d) < tk; i++) { const k = key(d); if (!t.trail.includes(k)) t.trail.push(k); d = addDays(d, 1); }
+    t.dayKey = tk; moved++;
+  });
+  if (moved) touch();
+  return moved;
+}
+function setDone(id, on, when) {
+  const t = getTask(id); if (!t) return;
+  const tk = todayKey();
+  if (!on) { patchTask(id, { status: 'open', completedOn: null }, true); rollForward(); render(); return; }
+  const p = { status: 'done', completedOn: when || tk };
+  if (t.type === 'day' && when && when < tk && hasTrail(t)) { p.dayKey = when; p.trail = t.trail.filter(k => k < when); }
+  patchTask(id, p);
+}
+const unsaved = () => S.meta.updatedAt > Math.max(S.meta.lastSyncedUpdatedAt, S.meta.lastExportedUpdatedAt);
+const hasData = () => S.data.tasks.length || S.data.projects.length || Object.keys(S.data.notes).length || Object.keys(S.data.dayMeta).length;
+function refreshDot() { const d = $('#nav .dot'); if (d) d.classList.toggle('on', !!unsaved() && !!hasData()); }
+
+const proj = id => S.data.projects.find(p => p.id === id);
+const getTask = id => S.data.tasks.find(t => t.id === id);
+const addTask = (t, noRender) => mutate(d => d.tasks.push(Object.assign({ id: uid(), status: 'open', projectId: null, createdAt: Date.now() }, t)), noRender);
+const patchTask = (id, p, noRender) => mutate(d => { const t = d.tasks.find(x => x.id === id); if (t) Object.assign(t, p); }, noRender);
+const delTask = id => mutate(d => { d.tasks = d.tasks.filter(x => x.id !== id); });
+
+function taskDate(t) {
+  if (t.type === 'month') return t.dueDate ? parse(t.dueDate) : (t.monthKey ? parse(t.monthKey + '-01') : null);
+  if (t.type === 'week') return t.weekKey ? addDays(parse(t.weekKey), typeof t.weekday === 'number' ? t.weekday : 0) : null;
+  if (t.type === 'day') { const k = t.status === 'done' && t.completedOn ? t.completedOn : t.dayKey; return k ? parse(k) : null; }
+  return null;
+}
+const KIND = { carry:'Carried', main:'Main thing', micro:'Micro to-do', anytime:'Anytime', project:'Project step', tomorrow:'Carry to tomorrow' };
+const QUAD = { fixed:'Fixed', top3:'Top 3', flexible:'Flexible', parking:'Parking lot' };
+function typeLabel(t) {
+  if (t.type === 'month') return 'Monthly';
+  if (t.type === 'week') return 'Weekly · ' + (QUAD[t.quadrant] || '');
+  return 'Daily · ' + (KIND[t.kind] || '');
+}
+
+/* ============================== ui helpers ============================== */
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4200);
+}
+function openModal(html) { $('#md').innerHTML = html; $('#ov').classList.add('open'); const f = $('#md input[type=text],#md input[type=date]'); if (f && !f.value) f.focus(); }
+function closeModal() { $('#ov').classList.remove('open'); $('#md').innerHTML = ''; }
+$('#ov').addEventListener('mousedown', e => { if (e.target.id === 'ov') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+function infoModal(title, html) {
+  openModal(`<h3>${esc(title)}</h3>${html}<div class="acts"><button class="btn pri" data-m="close">OK</button></div>`);
+}
+const ptag = id => { const p = proj(id); return p ? `<span class="ptag" style="background:${p.color}22;color:${p.color}">${esc(p.name)}</span>` : ''; };
+const pdot = id => { const p = proj(id); return p ? `<span class="pdot" style="background:${p.color}" title="${esc(p.name)}"></span>` : ''; };
+const projOptions = sel => '<option value="">No project</option>' + S.data.projects.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+const band = (title, sub) => `<div class="band"><h1>${esc(title)}</h1><div class="sub">${esc(sub || '')}</div></div>`;
+const chk = (on, act, extra = '') => `<button class="chk ${on ? 'on' : ''}" data-act="${act}" ${extra} aria-label="Tick">${CHECK}</button>`;
+
+const fromTag = t => hasTrail(t) ? `<span class="from">from ${esc(fmtDay(parse(t.trail[0])))}</span>` : '';
+function taskRow(t, o = {}) {
+  const carry = o.carry !== false && t.status !== 'done' && t.kind
+    ? '<button class="mini noprint" data-act="carry" title="Move to tomorrow now" aria-label="Move to tomorrow now">→</button>' : '';
+  return `<div class="row ${t.status === 'done' ? 'done' : ''}" data-id="${t.id}">
+    ${chk(t.status === 'done', 'toggle')}
+    <button class="rt" data-act="edit">${esc(t.title)}${pdot(t.projectId)}${fromTag(t)}</button>${carry}</div>`;
+}
+function addBox(fk, ph, attrs) {
+  return `<div class="add noprint"><input type="text" placeholder="${esc(ph)}" data-add data-fk="${fk}" ${attrs}><button class="btn sm" data-act="addbtn" aria-label="Add">+</button></div>`;
+}
+
+/* ============================== VIEWS ============================== */
+const planPrev = d => addDays(d, -1);
+const planNext = d => addDays(d, 1);
+
+const ANCHORS = [
+  { id:'a1', label:'Anchor 1 — Morning', checks:[['water','Water'],['meds','Meds / vitamins']] },
+  { id:'a2', label:'Anchor 2 — Afternoon / Evening', checks:[['water','Water'],['lunch','Ate lunch'],['outside','Outside time']] }
+];
+
+const ckBtn = (k, label, checks) => `<button class="ck" data-act="check" data-ck="${k}" aria-pressed="${checks[k] ? 'true' : 'false'}"><span class="chk ${checks[k] ? 'on' : ''}">${CHECK}</span>${label}</button>`;
+
+function movedCard(dk) {
+  if (dk >= todayKey()) return '';
+  const L = S.data.tasks.filter(t => t.type === 'day' && t.status !== 'done' && t.dayKey !== dk && t.trail && t.trail.includes(dk));
+  if (!L.length) return '';
+  return `<div class="card"><h2>Moved forward from this day <span class="hint">no judgement, they carried on by themselves</span></h2>
+    ${L.map(t => `<div class="row" data-id="${t.id}"><button class="rt" data-act="edit">${esc(t.title)}${pdot(t.projectId)}<span class="from">now ${esc(fmtDay(parse(t.dayKey)))}</span></button><button class="btn sm noprint" data-act="donehere" data-day="${dk}">Done this day</button></div>`).join('')}
+    <div class="small muted" style="margin-top:6px">Tap "Done this day" if you actually did it then and just never ticked it.</div></div>`;
+}
+
+function viewDay() {
+  const d = V.day, dk = key(d), tk = todayKey(), past = dk < tk, today = dk === tk, rest = isWeekend(d);
+  const m = S.data.dayMeta[dk] || {};
+  const all = S.data.tasks.filter(t => t.type === 'day' && t.dayKey === dk);
+  const hol = HOL[dk], checks = m.checks || {};
+  const dayName = DAYS[(d.getDay() + 6) % 7];
+  const head = band(rest ? `${dayName.toUpperCase()} · REST DAY` : dayName.toUpperCase(), fmtLong(d)) + `
+  <div class="bar noprint">
+    <button class="btn" data-act="dprev">← Prev</button>
+    <button class="btn" data-act="dtoday" ${today ? 'disabled' : ''}>Today</button>
+    <button class="btn" data-act="dnext">Next →</button>
+    <input type="date" class="inp" style="width:auto" data-act-change="dpick" value="${dk}">
+    <span class="grow"></span>
+    <label class="small muted">Energy <select class="inp" style="width:auto;min-height:34px" data-meta="energy">${['', 1, 2, 3, 4, 5].map(v => `<option ${String(m.energy || '') === String(v) ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="small muted">Mood <input type="text" class="inp" style="width:130px;min-height:34px" data-meta="mood" value="${esc(m.mood || '')}"></label>
+  </div>` + (hol ? `<div class="banner hol">Public holiday: ${esc(hol.join(' · '))}</div>` : '')
+    + (past ? `<div class="banner info">Past day. Anything unfinished moved forward by itself. Anything you add here is logged as done on this day.</div>` : '');
+  const notes = `<div class="card"><h2>Notes / brain dump</h2>
+    <textarea class="notes" data-notes="${dk}" placeholder="Anything on your mind goes here">${esc(S.data.notes[dk] || '')}</textarea></div>`;
+  const carried = all.filter(hasTrail);
+  const T = all.filter(t => !hasTrail(t));
+
+  if (rest) {
+    const openC = carried.filter(t => t.status !== 'done').length;
+    return head + `<div class="banner rest">Rest day. No judgement. Nothing here is owed, and resting counts as the plan.</div>`
+      + movedCard(dk)
+      + `<div class="card"><h2>Gentle check-ins <span class="hint">optional</span></h2><div class="checks" style="border:0;margin:0;padding:0">${[['water', 'Water'], ['meds', 'Meds / vitamins'], ['lunch', 'Ate lunch'], ['outside', 'Outside time']].map(([k, l]) => ckBtn('rest_' + k, l, checks)).join('')}</div></div>`
+      + `<div class="card"><h2>If I feel like it <span class="hint">optional, small and kind</span></h2>
+          ${T.map(t => taskRow(t, { carry: false })).join('') || '<div class="empty">Nothing planned. That is fine.</div>'}
+          ${addBox('anytime', '+ something small, only if you want to', 'data-kind="anytime"')}</div>`
+      + (carried.length ? `<details class="card" data-keep ${V.restOpen ? 'open' : ''}><summary>Still open from earlier (${openC}) <span class="muted small">They move on by themselves. No pressure today.</span></summary>${carried.map(t => taskRow(t, { carry: false })).join('')}</details>` : '')
+      + notes;
+  }
+
+  const by = k => T.filter(t => t.kind === k);
+  const main = by('main')[0];
+  const nk = key(planNext(d));
+  const setForTomorrow = S.data.tasks.filter(t => t.type === 'day' && t.dayKey === nk && t.trail && t.trail.includes(dk));
+  const openNow = all.filter(t => t.status !== 'done');
+
+  const anchorHtml = A => {
+    const a = m[A.id] || {};
+    return `<section class="anchor">
+      <div class="ahead"><b>${A.label}</b>
+        <label>Time <input type="time" data-meta="${A.id}.time" value="${esc(a.time || '')}"></label>
+        <label class="grow">Anchor task <input type="text" data-meta="${A.id}.title" value="${esc(a.title || '')}"></label></div>
+      <div class="abody">
+        <div class="checks">${A.checks.map(([k, l]) => ckBtn(A.id + '_' + k, l, checks)).join('')}</div>
+        ${by('micro').filter(t => t.anchorSlot === A.id).map(t => taskRow(t)).join('')}
+        ${addBox('micro-' + A.id, '+ micro to-do (under 20 minutes)', `data-kind="micro" data-slot="${A.id}"`)}
+      </div></section>`;
+  };
+
+  const L = movedCard(dk) + `
+  <div class="card"><h2>Carried from yesterday <span class="hint">unfinished items arrive here by themselves</span></h2>
+    ${carried.map(t => taskRow(t, { carry: false })).join('') || '<div class="empty">Nothing carried over.</div>'}
+    ${addBox('carry', '+ add an item', 'data-kind="carry"')}</div>
+
+  <div class="mainthing" ${main ? `data-id="${main.id}"` : ''} id="mainrow">
+    <h2>Main thing — if nothing else happens today, this does</h2>
+    <div class="mainrow">${chk(main && main.status === 'done', 'toggle', main ? '' : 'disabled')}
+      <input type="text" data-main value="${esc(main ? main.title : '')}" placeholder="The one task that makes today a win">
+      <select data-main-proj>${projOptions(main && main.projectId)}</select></div></div>
+
+  <h2 style="font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-d);margin:16px 0 8px">Timed anchors and micro to-dos</h2>
+  ${ANCHORS.map(anchorHtml).join('')}`;
+
+  const R = `
+  <div class="card"><h2>Anytime <span class="hint">not anchored to a time</span></h2>
+    ${by('anytime').map(t => taskRow(t)).join('') || '<div class="empty">Nothing here yet.</div>'}
+    ${addBox('anytime', '+ to-do', 'data-kind="anytime"')}</div>
+
+  <div class="card"><h2>Projects assigned today <span class="hint">links today's work to a project report</span></h2>
+    ${by('project').map(t => `<div class="row ${t.status === 'done' ? 'done' : ''}" data-id="${t.id}">${chk(t.status === 'done', 'toggle')}${ptag(t.projectId)}<button class="rt" data-act="edit">${esc(t.title)}</button>${t.status !== 'done' ? '<button class="mini noprint" data-act="carry" title="Move to tomorrow now">→</button>' : ''}</div>`).join('') || '<div class="empty">No project work assigned today.</div>'}
+    ${S.data.projects.length
+      ? `<div class="add noprint"><select data-pa-proj>${projOptions('').replace('No project', 'Choose project')}</select><input type="text" placeholder="Today's task / next step" data-add data-fk="project" data-kind="project"><button class="btn sm" data-act="addbtn">+</button></div>`
+      : `<div class="empty">Create a project first. <a href="#" data-go="projects">Go to Projects</a></div>`}</div>
+
+  ${notes}
+
+  <div class="carry"><h2>Carrying to tomorrow (no guilt)</h2>
+    <p class="small muted" style="margin:0 0 8px">Unfinished items move to tomorrow by themselves. Add anything you already know belongs there.</p>
+    ${openNow.length && !past ? `<div class="lbl">Moves on if not done (${openNow.length})</div><div class="small" style="margin-bottom:8px">${openNow.slice(0, 8).map(t => '• ' + esc(t.title)).join('<br>')}${openNow.length > 8 ? `<br>and ${openNow.length - 8} more` : ''}</div>` : ''}
+    ${setForTomorrow.length ? `<div class="lbl">Already set for tomorrow</div>${setForTomorrow.map(t => taskRow(t, { carry: false })).join('')}` : ''}
+    ${addBox('tomorrow', '+ add for tomorrow', 'data-kind="tomorrow"')}</div>`;
+
+  return head + (MODE === 'desktop' ? `<div class="dgrid"><div>${L}</div><div>${R}</div></div>` : L + R);
+}
+
+function monthItemsOn(dk) { return S.data.tasks.filter(t => t.type === 'month' && t.dueDate === dk); }
+
+function viewWeek() {
+  const ws = V.weekStart, wk = key(ws), we = addDays(ws, 6);
+  const W = S.data.tasks.filter(t => t.type === 'week' && t.weekKey === wk);
+  const wm = S.data.weekMeta[wk] || {};
+  const todayK = key(new Date());
+  const ti = Math.round((parse(todayK) - ws) / 864e5);
+  const sel = V.wkDay != null ? V.wkDay : (ti >= 0 && ti < 7 ? ti : 0);
+  const dayCol = i => {
+    const dt = addDays(ws, i), dk = key(dt);
+    const cell = q => W.filter(t => t.quadrant === q && t.weekday === i);
+    const pinned = monthItemsOn(dk);
+    const sect = (q, label, list, extra = '') => `<div class="sect ${q === 'top3' ? 't3' : ''}"><div class="lbl"><span>${label}</span>${q === 'top3' ? `<span>${list.length}/3</span>` : ''}</div>
+      ${extra}${list.map(t => taskRow(t, { carry: false })).join('')}
+      <div class="add noprint"><input type="text" placeholder="+ add" data-add data-fk="w-${q}-${i}" data-kind="week" data-quad="${q}" data-wd="${i}"></div></div>`;
+    return `<div class="wkday ${dk === todayK ? 'today' : ''}"><h3><span style="color:var(--ink);font-weight:800">${DAYS[i].slice(0, 3)}${i > 4 ? ' <em class="restpill">rest</em>' : ''}</span> <span>${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0, 3)}</span></h3>
+      ${HOL[dk] ? `<div class="wkhol">${esc(HOL[dk].join(' · '))}</div>` : ''}
+      ${sect('fixed', 'Fixed', cell('fixed'), pinned.map(t => `<div class="row" data-id="${t.id}"><span class="pin">PIN</span><button class="rt" data-act="edit">${esc(t.title)}</button></div>`).join(''))}
+      ${sect('top3', 'Top 3', cell('top3'))}
+      ${sect('flexible', 'Flexible', cell('flexible'))}</div>`;
+  };
+  const grid = MODE === 'phone'
+    ? `<div class="chips noprint">${DAYS.map((n, i) => `<button class="chip ${i === sel ? 'sel' : ''} ${i > 4 ? 'rest' : ''}" data-act="wkday" data-i="${i}">${n.slice(0, 3)}<b>${addDays(ws, i).getDate()}</b></button>`).join('')}</div><div class="wk">${dayCol(sel)}</div>`
+    : `<div class="wk">${[0, 1, 2, 3, 4, 5, 6].map(dayCol).join('')}</div>`;
+  const parking = W.filter(t => t.quadrant === 'parking');
+  return `${band('WEEK — CONTROL VIEW', `${fmtShort(ws)} to ${fmtShort(we)}`)}
+  <div class="bar noprint"><button class="btn" data-act="wprev">← Prev</button><button class="btn" data-act="wtoday">This week</button><button class="btn" data-act="wnext">Next →</button>
+    <span class="grow"></span><label class="small muted" style="flex:2;display:flex;gap:8px;align-items:center;min-width:100%">Top priority this week <input type="text" class="inp" data-weekmeta="${wk}" value="${esc(wm.priority || '')}"></label></div>
+  ${grid}
+  <div class="parking"><div class="lbl" style="color:var(--taupe-d)">Parking lot — not this week's problem. Capture it here, not in today's plan.</div>
+    ${parking.map(t => taskRow(t, { carry: false })).join('')}
+    <div class="add noprint"><input type="text" placeholder="+ capture a stray thought" data-add data-fk="w-parking" data-kind="week" data-quad="parking" data-wd=""><button class="btn sm" data-act="addbtn">+</button></div></div>`;
+}
+
+function viewMonth() {
+  const mk = `${V.month.getFullYear()}-${pad(V.month.getMonth() + 1)}`;
+  const items = S.data.tasks.filter(t => t.type === 'month' && t.monthKey === mk).sort((a, b) => (a.dueDate || '9').localeCompare(b.dueDate || '9'));
+  const hols = HOLIDAYS.filter(h => h.d.slice(0, 7) === mk);
+  return `${band(MONTHS[V.month.getMonth()].toUpperCase() + ' ' + V.month.getFullYear(), 'Monthly commitment tracker')}
+  <div class="bar noprint"><button class="btn" data-act="mprev">← Prev</button><button class="btn" data-act="mtoday">This month</button><button class="btn" data-act="mnext">Next →</button><span class="grow"></span><button class="btn pri" data-act="newmonth">+ Commitment</button></div>
+  <div class="card"><h2>Commitments <span class="hint">Tick = confirmed or booked, not done. Only things that need coordination.</span></h2>
+    ${hols.map(h => `<div class="mrow hol"><span></span><span class="d">${esc(holText(h))}</span><span>${esc(h.name)}${h.obs ? ` <span class="muted small">(obs. ${esc(parse(h.obs).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' }))})</span>` : ''}${h.note ? ` <span class="muted small">· ${esc(h.note)}</span>` : ''}</span><span class="ptag" style="background:var(--sage);color:var(--ink)">Public holiday</span><span></span></div>`).join('')}
+    ${items.map(t => `<div class="mrow" data-id="${t.id}">${chk(t.confirmed, 'confirm')}
+      <span class="d">${t.dueDate ? esc(parse(t.dueDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })) : '—'}</span>
+      <button class="rt ${t.status === 'done' ? '' : ''}" data-act="edit" style="${t.status === 'done' ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.title)}${t.waitingOn ? `<span class="wait">· waiting on ${esc(t.waitingOn)}</span>` : ''}</button>
+      ${ptag(t.projectId)}<span></span></div>`).join('') || (hols.length ? '' : '<div class="empty">No commitments for this month yet.</div>')}
+  </div>`;
+}
+
+function viewProjects() {
+  return `${band('PROJECTS', 'Link month, week and day tasks to a project')}
+  <div class="bar noprint"><span class="grow"></span><button class="btn pri" data-act="newproj">+ New project</button></div>
+  <div class="pgrid">${S.data.projects.map(p => {
+    const ts = S.data.tasks.filter(t => t.projectId === p.id), done = ts.filter(t => t.status === 'done').length;
+    const pct = ts.length ? Math.round(done / ts.length * 100) : 0;
+    return `<div class="card" data-pid="${p.id}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="ptag" style="background:${p.color}22;color:${p.color}">${esc(p.name)}</span><span class="muted small" style="text-transform:capitalize">${esc(p.status || 'active')}</span></div>
+      <p class="small muted" style="min-height:34px">${esc(p.description || '')}</p>
+      ${p.target ? `<div class="small">Target: <b>${esc(fmtShort(parse(p.target)))}</b></div>` : ''}
+      <div class="prog"><i style="width:${pct}%"></i></div><div class="small muted">${pct}% · ${done} of ${ts.length} tasks done</div>
+      <div class="bar noprint" style="margin-bottom:0"><button class="btn sm" data-act="preport">Report</button><button class="btn sm" data-act="pedit">Edit</button></div></div>`;
+  }).join('') || '<div class="empty">No projects yet. Create one, then link tasks to it from any view.</div>'}</div>`;
+}
+
+function viewReport() {
+  const ps = S.data.projects;
+  if (!V.reportProject || !proj(V.reportProject)) V.reportProject = ps[0] ? ps[0].id : null;
+  const p = proj(V.reportProject);
+  const head = `${band('PROJECT REPORT', 'All linked tasks and the timeline for completion')}
+    <div class="bar noprint"><select class="inp" style="width:auto" data-act-change="rproj">${ps.map(x => `<option value="${x.id}" ${x.id === V.reportProject ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+    <span class="grow"></span><button class="btn" data-act="csv" ${p ? '' : 'disabled'}>Export CSV</button><button class="btn pri" data-act="print" ${p ? '' : 'disabled'}>Print / Save as PDF</button></div>`;
+  if (!p) return head + '<div class="card"><div class="empty">Create a project, then link tasks to it. Its report appears here.</div></div>';
+  const rows = S.data.tasks.filter(t => t.projectId === p.id).map(t => ({ t, date: taskDate(t) }))
+    .sort((a, b) => (a.date ? +a.date : 9e15) - (b.date ? +b.date : 9e15));
+  const done = rows.filter(r => r.t.status === 'done').length, open = rows.length - done;
+  const dated = rows.filter(r => r.date);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const start = p.start ? parse(p.start) : null, target = p.target ? parse(p.target) : null;
+  const pts = [...dated.map(r => +r.date), +today]; if (start) pts.push(+start); if (target) pts.push(+target);
+  const lo = Math.min(...pts), hi = Math.max(...pts), pos = x => hi === lo ? 50 : ((x - lo) / (hi - lo)) * 100;
+  let status = '';
+  if (target) {
+    const left = Math.round((target - today) / 864e5), lateOpen = rows.filter(r => r.t.status !== 'done' && r.date && r.date > target).length;
+    status = left >= 0 ? `${left} day${left === 1 ? '' : 's'} to the target date` : `${-left} day${left === -1 ? '' : 's'} past the target date`;
+    if (lateOpen) status += `, ${lateOpen} open task${lateOpen === 1 ? ' is' : 's are'} scheduled after it`;
+  }
+  return `${head}<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><span class="ptag" style="background:${p.color}22;color:${p.color};font-size:14px">${esc(p.name)}</span><div class="small muted" style="margin-top:6px">${esc(p.description || '')}</div></div><div class="small muted" style="text-align:right">Generated ${esc(fmtLong(new Date()))}${start ? `<br>Start: ${esc(fmtShort(start))}` : ''}${target ? `<br>Target: <b>${esc(fmtShort(target))}</b>` : ''}</div></div>
+    ${status ? `<div class="banner info">${esc(status)}</div>` : ''}
+    <div class="stats"><div class="stat"><b>${rows.length}</b><span>Tasks</span></div><div class="stat"><b>${done}</b><span>Done</span></div><div class="stat"><b>${open}</b><span>Open</span></div><div class="stat"><b>${rows.length ? Math.round(done / rows.length * 100) : 0}%</b><span>Complete</span></div></div>
+    <h2>Timeline</h2>
+    <div class="tl"><div class="track"></div>${dated.map(r => `<div class="pt" style="left:${pos(+r.date)}%;background:${r.t.status === 'done' ? 'var(--ok)' : 'var(--taupe-d)'}" title="${esc(r.t.title)} · ${esc(fmtShort(r.date))}"></div>`).join('')}
+      <div class="mk today" style="left:${pos(+today)}%">Today</div>${target ? `<div class="mk" style="left:${pos(+target)}%">Target</div>` : ''}</div>
+    <div class="tlend"><span>${esc(fmtShort(new Date(lo)))}</span><span>${esc(fmtShort(new Date(hi)))}</span></div>
+    <h2>All tasks</h2><div class="scroll"><table class="rep"><thead><tr><th>Date</th><th>Timeframe</th><th>Task</th><th>Status</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${r.date ? esc(fmtShort(r.date)) : '—'}</td><td>${esc(typeLabel(r.t))}</td><td>${esc(r.t.title)}${r.t.notes ? `<div class="small muted">${esc(r.t.notes)}</div>` : ''}</td><td><span class="pill ${r.t.status === 'done' ? 'done' : 'open'}">${r.t.status === 'done' ? 'Done' : 'Open'}</span>${r.t.confirmed ? ' <span class="small muted">confirmed</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No tasks linked to this project yet.</td></tr>'}
+    </tbody></table></div></div>`;
+}
+
+let installEvt = null;
+function viewSync() {
+  const m = S.meta, d = S.data, size = sizeOf(d);
+  const snap = readUndo();
+  return `${band('SYNC', 'Keep your devices in step with a file in Google Drive')}
+  <div class="card" style="margin-top:14px"><h2>This device</h2>
+    <div class="field"><label>Device name <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(shown on sync files, so use something you will recognise)</span></label><input type="text" data-devname value="${esc(m.deviceName)}"></div>
+    <dl class="kv"><dt>Last changed</dt><dd>${esc(fmtStamp(m.updatedAt))}</dd><dt>Data size</dt><dd>${esc(exactBytes(size))}</dd><dt>Contents</dt><dd>${d.tasks.length} tasks, ${d.projects.length} projects</dd>
+    <dt>Last sync</dt><dd>${m.lastSyncAt ? `${esc(fmtStamp(m.lastSyncAt))} from ${esc(m.lastSyncFrom || 'another device')}` : 'never synced'}</dd>
+    <dt>Not in a sync file</dt><dd>${unsaved() && hasData() ? '<b class="no">Yes. Save a sync file when you finish.</b>' : 'No, everything here is in a file or came from one.'}</dd></dl></div>
+  <div class="two"><div class="card"><h2>Send: save a sync file</h2><p class="small muted">Writes everything on this device into one file. Put it in your Google Drive folder.</p>
+    <div class="bar" style="margin-bottom:0"><button class="btn pri" data-act="export">Save sync file</button><button class="btn" data-act="exportdl">Download copy</button></div></div>
+  <div class="card"><h2>Receive: sync from a file</h2><p class="small muted">Accepted only if the file is <b>both newer and larger</b> than this device. You always get a confirmation first.</p>
+    <div class="bar" style="margin-bottom:0"><button class="btn pri" data-act="import">Choose sync file</button>${snap ? '<button class="btn" data-act="undo">Undo last sync</button>' : ''}</div></div></div>
+  ${installEvt ? '<div class="card"><h2>Install</h2><button class="btn pri" data-act="install">Install Focus Planner on this device</button></div>' : ''}
+  <div class="card" style="margin-top:14px"><h2>How to use Google Drive with it</h2><ol class="steps">
+    <li>In Google Drive, make a folder called <b>Focus Planner Sync</b>.</li>
+    <li><b>Before you start working</b> on any device: Choose sync file, pick the newest file in that folder, read the confirmation, then confirm.</li>
+    <li><b>When you finish</b>: Save sync file and put it in the same folder. On Android choose <i>Drive</i> in the share sheet. On a laptop, save straight into the Drive folder.</li>
+    <li>Device names are on every file and in the file name, so you can tell which is which.</li></ol>
+    <p class="small muted">Dates come from each device's clock. If a clock is wrong, a good file can be refused or a stale one accepted, so keep automatic date and time switched on.</p></div>`;
+}
+
+function viewGuide() {
+  return `${band('HOW THIS PLANNER WORKS', 'Read before you start')}
+  <div class="gcards" style="margin-top:14px">
+  <div class="gc m"><div class="l">MONTH</div><div class="b"><h3>COMMITMENT TRACKER</h3>Only things that need coordination or lock-in: appointments, deadlines, bills, RSVPs. Tick the box once it is CONFIRMED, not once it is done. If someone owes you a reply, note it under Waiting On. The month's public holidays are listed at the top.</div></div>
+  <div class="gc w"><div class="l">WEEK</div><div class="b"><h3>CONTROL VIEW</h3>FIXED = non-negotiable, and anything dated that week on the Month page appears here automatically. TOP 3 = the only things you commit to move that day, so it stops at three. FLEXIBLE = can slide to another day. PARKING LOT = anything that pops into your head that is not this week's problem.</div></div>
+  <div class="gc d"><div class="l">DAY</div><div class="b"><h3>EXECUTION</h3>Carried from yesterday, your Main Thing (the one task that makes the day a win), then two Timed Anchors with micro to-dos and built-in check-ins for water, meds, lunch and outside time. Below that: projects assigned today, a brain dump, and a no-guilt list of what carries to tomorrow. Anything unfinished moves to the next day by itself. Saturday and Sunday are no-judgement rest days: only gentle check-ins and optional extras.</div></div></div>
+  <div class="card"><h2>If you did it earlier than you ticked it</h2>Open the day you actually did it and tap <b>Done this day</b> under "Moved forward from this day". Or tick the task where it sits now and choose the real date. Reports use the day it was done.</div>
+  <div class="card"><h2>This planner is undated on purpose</h2>A missed day should not leave a gap that reads as failure. Open any date, in any order.</div>
+  <div class="card"><h2>2027 public holidays <span class="hint">Trinidad and Tobago</span></h2><table class="hol">
+    ${HOLIDAYS.map(h => `<tr><td>${esc(holText(h))}${h.d.slice(5, 7) ? ' ' + MONTHS[+h.d.slice(5, 7) - 1].slice(0, 3) : ''}</td><td>${esc(h.name)}</td><td class="muted small">${h.obs ? 'Observed ' + esc(parse(h.obs).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })) : esc(h.note || '')}</td></tr>`).join('')}</table>
+    <p class="small muted">A holiday on a Sunday is observed the following Monday.</p></div>
+  ${MODE === 'desktop' ? `<div class="card"><h2>Keyboard shortcuts</h2><div class="shortcuts"><span><kbd>←</kbd> <kbd>→</kbd></span><span>Previous / next day, week or month</span><span><kbd>T</kbd></span><span>Jump to today, this week or this month</span><span><kbd>N</kbd></span><span>Quick add</span><span><kbd>1</kbd>–<kbd>7</kbd></span><span>Switch screens</span></div></div>` : `<div class="card"><h2>On your phone</h2>Swipe left or right on Today, Week and Month to move between days. The round + button adds a task from anywhere. Long-press the app icon for Quick add.</div>`}`;
+}
+
+function viewMore() {
+  const item = (go, ic, t, sub) => `<button class="card" data-go="${go}" style="width:100%;text-align:left;display:flex;gap:14px;align-items:center;margin-bottom:10px;cursor:pointer"><span class="moreic">${IC[ic]}</span><span><b style="font-size:16px">${t}</b><br><span class="muted small">${sub}</span></span></button>`;
+  const warn = unsaved() && hasData();
+  return `${band('MORE', S.meta.deviceName)}
+  <div style="margin-top:14px">
+  ${item('report', 'report', 'Reports', 'Project tasks and timeline, print or CSV')}
+  ${item('sync', 'sync', 'Sync', warn ? '<b class="no">Changes not saved to a sync file yet</b>' : 'Save or receive a sync file')}
+  ${item('guide', 'guide', 'Guide', 'How the planner works and 2027 holidays')}
+  ${installEvt ? '<button class="btn pri" data-act="install" style="width:100%">Install Focus Planner on this phone</button>' : ''}</div>`;
+}
+
+const VIEWS = { day: viewDay, week: viewWeek, month: viewMonth, projects: viewProjects, report: viewReport, sync: viewSync, guide: viewGuide, more: viewMore };
+
+const activeNav = id => MODE === 'phone' && id === 'more' ? ['more', 'report', 'sync', 'guide'].includes(V.view) : V.view === id;
+function renderNav() {
+  const dotId = MODE === 'phone' ? 'more' : 'sync';
+  $('#nav').innerHTML = `<div class="brand"><span class="mk"></span>Focus Planner</div>` +
+    navItems().map(([id, l]) => `<button class="nav ${activeNav(id) ? 'active' : ''}" data-go="${id}">${IC[id]}<span>${l}</span>${id === dotId ? '<i class="dot"></i>' : ''}</button>`).join('') +
+    (MODE === 'desktop' ? `<button class="nav" data-quick="1" style="margin-top:10px;border:1px dashed var(--line)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Quick add</span><kbd class="kbd">N</kbd></button>` : '');
+  refreshDot();
+}
+function render() {
+  document.body.dataset.section = V.view === 'day' && isWeekend(V.day) ? 'month' : SEC[V.view];
+  renderNav();
+  const back = MODE === 'phone' && ['report', 'sync', 'guide'].includes(V.view) ? '<div class="bar noprint" style="margin-top:0"><button class="btn sm" data-go="more" style="flex:0 0 auto">← More</button></div>' : '';
+  $('#main').innerHTML = back + VIEWS[V.view]();
+  if (V.refocus) { const el = $(`[data-fk="${V.refocus}"]`); if (el) el.focus(); V.refocus = null; }
+}
+
+function quickAdd() {
+  openModal(`<h3>Quick add</h3>
+    <div class="field"><label>What</label><input type="text" id="q-title" placeholder="Capture it now, sort it later"></div>
+    <div class="field"><label>Where</label><select id="q-where"><option value="today">Today (anytime)</option><option value="tomorrow">Tomorrow</option><option value="parking">This week's parking lot</option></select></div>
+    <div class="field"><label>Project</label><select id="q-proj">${projOptions('')}</select></div>
+    <div class="acts"><button class="btn" data-m="close">Cancel</button><button class="btn pri" data-m="qadd">Add</button></div>`);
+}
+function saveQuickAdd() {
+  const title = $('#q-title').value.trim(); if (!title) { toast('Type something first.'); return; }
+  const where = $('#q-where').value, projectId = $('#q-proj').value || null, tk = todayKey();
+  closeModal();
+  if (where === 'today') addTask({ type: 'day', dayKey: tk, kind: 'anytime', title, projectId });
+  else if (where === 'tomorrow') addTask({ type: 'day', dayKey: key(addDays(new Date(), 1)), trail: [tk], kind: 'carry', title, projectId });
+  else addTask({ type: 'week', weekKey: key(monday(new Date())), quadrant: 'parking', weekday: null, title, projectId });
+  toast(where === 'today' ? 'Added to today.' : where === 'tomorrow' ? 'Added for tomorrow.' : 'Added to the parking lot.');
+}
+function goToday() {
+  if (V.view === 'day') { V.day = new Date(); V.day.setHours(0, 0, 0, 0); }
+  else if (V.view === 'week') { V.weekStart = monday(new Date()); V.wkDay = null; }
+  else if (V.view === 'month') V.month = new Date();
+  else return;
+  render();
+}
+function step(dir) {
+  if (V.view === 'day') V.day = addDays(V.day, dir);
+  else if (V.view === 'week') { V.weekStart = addDays(V.weekStart, dir * 7); V.wkDay = null; }
+  else if (V.view === 'month') V.month = new Date(V.month.getFullYear(), V.month.getMonth() + dir, 1);
+  else return;
+  render();
+}
+function doneModal(id) {
+  const t = getTask(id), tk = todayKey(), first = t.trail[0];
+  openModal(`<h3>Mark done</h3><p class="small muted">"${esc(t.title)}" moved forward from ${esc(fmtDay(parse(first)))}. When did you actually do it?</p>
+    <div class="field"><label>Done on</label><input type="date" id="dw-date" value="${tk}" min="${first}" max="${tk}"></div>
+    <div class="acts"><button class="btn" data-m="close">Cancel</button><button class="btn pri" data-m="dodone">Mark done</button></div>`);
+  $('#md').dataset.tid = id;
+}
+
+/* ============================== modals ============================== */
+function taskModal(id, defaults) {
+  const t = id ? getTask(id) : defaults;
+  if (!t) return;
+  let extra = '';
+  if (t.type === 'month') {
+    extra = `<div class="field"><label>Date</label><input type="date" id="f-date" value="${esc(t.dueDate || '')}"></div>
+      <div class="field"><label>Waiting on</label><input type="text" id="f-wait" value="${esc(t.waitingOn || '')}"></div>
+      <label class="inl"><input type="checkbox" id="f-conf" ${t.confirmed ? 'checked' : ''}> Confirmed / booked</label>`;
+  } else if (t.type === 'week') {
+    extra = `<div class="field"><label>Section</label><select id="f-quad">${Object.entries(QUAD).map(([k, v]) => `<option value="${k}" ${t.quadrant === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="field"><label>Day</label><select id="f-wd">${DAYS.map((n, i) => `<option value="${i}" ${t.weekday === i ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+  } else {
+    extra = `<div class="field"><label>Date</label><input type="date" id="f-day" value="${esc(t.dayKey || '')}"></div>` +
+      (t.kind === 'micro' ? `<div class="field"><label>Anchor</label><select id="f-slot">${ANCHORS.map(a => `<option value="${a.id}" ${t.anchorSlot === a.id ? 'selected' : ''}>${a.label}</option>`).join('')}</select></div>` : '');
+  }
+  openModal(`<h3>${id ? 'Edit' : 'New'} ${esc(typeLabel(t).toLowerCase())}</h3>
+    <div class="field"><label>Title</label><input type="text" id="f-title" value="${esc(t.title || '')}"></div>
+    <div class="field"><label>Project</label><select id="f-proj">${projOptions(t.projectId)}</select></div>
+    ${extra}
+    <div class="field"><label>Notes</label><textarea id="f-notes">${esc(t.notes || '')}</textarea></div>
+    <label class="inl"><input type="checkbox" id="f-done" ${t.status === 'done' ? 'checked' : ''}> Completed</label>
+    <div class="acts">${id ? '<button class="btn danger" data-m="del">Delete</button>' : ''}<button class="btn" data-m="close">Cancel</button><button class="btn pri" data-m="savetask">Save</button></div>`);
+  $('#md').dataset.tid = id || '';
+  $('#md').dataset.defaults = id ? '' : JSON.stringify(defaults);
+}
+function saveTaskModal() {
+  const md = $('#md'), id = md.dataset.tid;
+  const base = id ? getTask(id) : JSON.parse(md.dataset.defaults);
+  const title = $('#f-title').value.trim();
+  if (!title) { toast('Give it a title first.'); return; }
+  const p = { title, projectId: $('#f-proj').value || null, notes: $('#f-notes').value.trim(), status: $('#f-done').checked ? 'done' : 'open', completedOn: $('#f-done').checked ? (base.completedOn || todayKey()) : null };
+  if (base.type === 'month') {
+    p.dueDate = $('#f-date').value || null; p.waitingOn = $('#f-wait').value.trim(); p.confirmed = $('#f-conf').checked;
+    if (p.dueDate) p.monthKey = p.dueDate.slice(0, 7);
+  } else if (base.type === 'week') {
+    p.quadrant = $('#f-quad').value; p.weekday = p.quadrant === 'parking' ? null : Number($('#f-wd').value);
+    if (p.quadrant === 'top3') {
+      const n = S.data.tasks.filter(t => t.type === 'week' && t.weekKey === base.weekKey && t.quadrant === 'top3' && t.weekday === p.weekday && t.id !== id).length;
+      if (n >= 3) { toast('Top 3 is full for that day. Use Flexible instead.'); return; }
+    }
+  } else {
+    p.dayKey = $('#f-day').value || base.dayKey;
+    if (base.kind === 'micro') p.anchorSlot = $('#f-slot').value;
+  }
+  closeModal();
+  if (id) patchTask(id, p, true); else addTask(Object.assign({}, base, p), true);
+  rollForward(); render();
+}
+
+function projectModal(id) {
+  const p = id ? proj(id) : null, col = p ? p.color : PCOLORS[S.data.projects.length % PCOLORS.length];
+  openModal(`<h3>${p ? 'Edit project' : 'New project'}</h3>
+    <div class="field"><label>Name</label><input type="text" id="p-name" value="${esc(p ? p.name : '')}"></div>
+    <div class="field"><label>Description</label><textarea id="p-desc">${esc(p ? p.description || '' : '')}</textarea></div>
+    <div class="field"><label>Status</label><select id="p-status">${['active', 'paused', 'done'].map(s => `<option value="${s}" ${p && p.status === s ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}</select></div>
+    <div class="two"><div class="field"><label>Start date</label><input type="date" id="p-start" value="${esc(p ? p.start || '' : '')}"></div><div class="field"><label>Target completion</label><input type="date" id="p-target" value="${esc(p ? p.target || '' : '')}"></div></div>
+    <div class="field"><label>Colour</label><div class="swatches" id="p-sw">${PCOLORS.map(c => `<button class="sw ${c === col ? 'sel' : ''}" style="background:${c}" data-color="${c}" aria-label="Colour"></button>`).join('')}</div></div>
+    <div class="acts">${p ? '<button class="btn danger" data-m="delproj">Delete</button>' : ''}<button class="btn" data-m="close">Cancel</button><button class="btn pri" data-m="saveproj">${p ? 'Save' : 'Create'}</button></div>`);
+  $('#md').dataset.pid = id || ''; $('#md').dataset.color = col;
+}
+function saveProjectModal() {
+  const name = $('#p-name').value.trim(); if (!name) { toast('Give the project a name.'); return; }
+  const id = $('#md').dataset.pid;
+  const p = { name, description: $('#p-desc').value.trim(), status: $('#p-status').value, start: $('#p-start').value || null, target: $('#p-target').value || null, color: $('#md').dataset.color };
+  closeModal();
+  if (id) mutate(d => Object.assign(d.projects.find(x => x.id === id), p));
+  else mutate(d => d.projects.push(Object.assign({ id: uid(), createdAt: Date.now() }, p)));
+}
+
+/* ============================== sync ============================== */
+function buildExport() {
+  const data = S.data, size = sizeOf(data);
+  const payload = { app: 'focus-planner', version: 2, device: { id: S.meta.deviceId, name: S.meta.deviceName }, updatedAt: S.meta.updatedAt, exportedAt: Date.now(), dataBytes: size, counts: { tasks: data.tasks.length, projects: data.projects.length }, data };
+  const d = new Date();
+  const stamp = `${key(d).replace(/-/g, '')}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const slug = S.meta.deviceName.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'device';
+  return { text: JSON.stringify(payload), filename: `focus-planner-sync_${slug}_${stamp}.json`, size };
+}
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type: type || 'application/octet-stream' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+}
+async function exportFile(forceDownload) {
+  const { text, filename, size } = buildExport();
+  const file = new File([text], filename, { type: 'application/json' });
+  const mobile = MODE === 'phone' || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  const done = () => {
+    S.meta.lastExportedUpdatedAt = S.meta.updatedAt; save(); refreshDot();
+    toast(`Sync file saved from ${S.meta.deviceName}: ${fmtStamp(S.meta.updatedAt)}, ${fmtBytes(size)}.`);
+    if (V.view === 'sync') render();
+  };
+  if (!forceDownload && mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Focus Planner sync file' }); done(); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  if (!forceDownload && window.showSaveFilePicker) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: filename, types: [{ description: 'Focus Planner sync file', accept: { 'application/json': ['.json'] } }] });
+      const w = await h.createWritable(); await w.write(text); await w.close(); done(); return;
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  download(filename, text, 'application/json'); done();
+}
+
+function readUndo() { try { return JSON.parse(localStorage.getItem(UNDO)); } catch (e) { return null; } }
+function cmpRow(label, inc, loc, ok) { return `<tr><td>${label}</td><td>${inc}</td><td>${loc}</td><td class="${ok ? 'ok' : 'no'}">${ok ? 'Yes' : 'No'}</td></tr>`; }
+
+async function onSyncFile(file) {
+  if (!file) return;
+  if (file.size > 8e6) { infoModal('File too large', '<p>That does not look like a Focus Planner sync file.</p>'); return; }
+  let obj; try { obj = JSON.parse(await file.text()); } catch (e) { obj = null; }
+  if (!obj || obj.app !== 'focus-planner' || !obj.data || !Array.isArray(obj.data.tasks) || !Array.isArray(obj.data.projects)) {
+    infoModal('Not a sync file', '<p>That file is not a Focus Planner sync file. Nothing was changed.</p>'); return;
+  }
+  const data = cleanData(obj.data);
+  const inc = { name: String((obj.device && obj.device.name) || 'Unknown device').slice(0, 60), id: obj.device && obj.device.id, updatedAt: Number(obj.updatedAt) || 0, size: sizeOf(data), tasks: data.tasks.length, projects: data.projects.length };
+  const loc = { updatedAt: S.meta.updatedAt, size: sizeOf(S.data) };
+  const newer = inc.updatedAt > loc.updatedAt, larger = inc.size > loc.size;
+  const table = `<table class="cmp"><tr><th></th><th>Sync file</th><th>This device</th><th></th></tr>
+    <tr><td>From</td><td><b>${esc(inc.name)}</b></td><td>${esc(S.meta.deviceName)}</td><td></td></tr>
+    ${cmpRow('Date of last update', esc(fmtStamp(inc.updatedAt)), esc(fmtStamp(loc.updatedAt)), newer).replace('<td class="', '<td title="Must be newer" class="')}
+    ${cmpRow('Size', esc(exactBytes(inc.size)), esc(exactBytes(loc.size)), larger).replace('<td class="', '<td title="Must be larger" class="')}
+    <tr><td>Contents</td><td>${inc.tasks} tasks, ${inc.projects} projects</td><td>${S.data.tasks.length} tasks, ${S.data.projects.length} projects</td><td></td></tr></table>`;
+
+  if (!newer || !larger) {
+    const why = [!newer ? 'is not newer than this device' : '', !larger ? 'is not larger than this device' : ''].filter(Boolean).join(' and ');
+    infoModal('Not synced', `<p>This file ${why}. A sync file is only accepted when it is <b>both</b> newer and larger. <b>Nothing was changed on this device.</b></p>${table}
+      ${inc.id === S.meta.deviceId ? '<p class="small muted">This file was saved on this device.</p>' : ''}`);
+    return;
+  }
+  const risk = unsaved() && hasData() ? '<div class="banner warn">This device has changes that are not in any sync file. They will be replaced. You can undo right after.</div>' : '';
+  openModal(`<h3>Sync from ${esc(inc.name)}?</h3>${table}${risk}
+    <p class="small muted">This replaces everything on this device with the contents of the file. The current data is kept for one undo.</p>
+    <div class="acts"><button class="btn" data-m="close">Cancel</button><button class="btn pri" data-m="dosync">Confirm sync</button></div>`);
+  pendingSync = { data, inc };
+}
+let pendingSync = null;
+function applySync() {
+  if (!pendingSync) return;
+  const { data, inc } = pendingSync; pendingSync = null;
+  try { localStorage.setItem(UNDO, JSON.stringify({ savedAt: Date.now(), from: inc.name, state: { data: S.data, updatedAt: S.meta.updatedAt, lastSyncedUpdatedAt: S.meta.lastSyncedUpdatedAt, lastExportedUpdatedAt: S.meta.lastExportedUpdatedAt } })); } catch (e) {}
+  S.data = data; S.meta.updatedAt = inc.updatedAt; S.meta.lastSyncedUpdatedAt = inc.updatedAt; S.meta.lastExportedUpdatedAt = Math.max(S.meta.lastExportedUpdatedAt, 0);
+  S.meta.lastSyncAt = Date.now(); S.meta.lastSyncFrom = inc.name; save(); closeModal(); rollForward(); render();
+  toast(`Synced from ${inc.name}.`);
+}
+function undoSync() {
+  const u = readUndo(); if (!u) return;
+  openModal(`<h3>Undo last sync?</h3><p>This puts back what was on this device before the sync from <b>${esc(u.from)}</b> on ${esc(fmtStamp(u.savedAt))}.</p><div class="acts"><button class="btn" data-m="close">Cancel</button><button class="btn pri" data-m="doundo">Undo sync</button></div>`);
+}
+function doUndo() {
+  const u = readUndo(); if (!u) return;
+  S.data = cleanData(u.state.data); S.meta.updatedAt = u.state.updatedAt; S.meta.lastSyncedUpdatedAt = u.state.lastSyncedUpdatedAt; S.meta.lastExportedUpdatedAt = u.state.lastExportedUpdatedAt;
+  try { localStorage.removeItem(UNDO); } catch (e) {}
+  save(); closeModal(); rollForward(); render(); toast('Sync undone.');
+}
+
+/* ============================== events ============================== */
+function addFromInput(inp) {
+  const title = inp.value.trim(); if (!title) return;
+  const kind = inp.dataset.kind, fk = inp.dataset.fk;
+  const dk = key(V.day), past = dk < todayKey();
+  const loggedDone = past ? { status: 'done', completedOn: dk } : {};
+  if (kind === 'week') {
+    const quad = inp.dataset.quad, wd = inp.dataset.wd === '' ? null : Number(inp.dataset.wd), wk = key(V.weekStart);
+    if (quad === 'top3' && S.data.tasks.filter(t => t.type === 'week' && t.weekKey === wk && t.quadrant === 'top3' && t.weekday === wd).length >= 3) { toast('Top 3 is full for that day. Put it in Flexible.'); return; }
+    V.refocus = fk; addTask({ type: 'week', weekKey: wk, quadrant: quad, weekday: wd, title });
+  } else if (kind === 'project') {
+    const sel = $('[data-pa-proj]'); if (!sel.value) { toast('Choose a project first.'); return; }
+    V.refocus = fk; addTask(Object.assign({ type: 'day', dayKey: dk, kind: 'project', title, projectId: sel.value }, loggedDone));
+  } else if (kind === 'tomorrow') {
+    V.refocus = fk; addTask({ type: 'day', dayKey: key(planNext(V.day)), trail: [dk], kind: 'carry', title });
+  } else {
+    V.refocus = fk;
+    addTask(Object.assign({ type: 'day', dayKey: dk, kind, anchorSlot: inp.dataset.slot || null, title }, loggedDone));
+  }
+}
+function setMeta(path, val) {
+  const dk = key(V.day);
+  mutate(d => {
+    const m = d.dayMeta[dk] = d.dayMeta[dk] || {};
+    const [a, b] = path.split('.');
+    if (b) { m[a] = m[a] || {}; m[a][b] = val; } else m[a] = val;
+  }, true);
+}
+function saveMain(input) {
+  const dk = key(V.day), row = $('#mainrow'), sel = $('[data-main-proj]'), title = input.value.trim();
+  const existing = S.data.tasks.find(t => t.type === 'day' && t.dayKey === dk && t.kind === 'main');
+  if (!title) { if (existing) { delTask(existing.id); } return; }
+  if (existing) { patchTask(existing.id, { title, projectId: sel.value || null }, true); return; }
+  const id = uid();
+  mutate(d => d.tasks.push(Object.assign({ id, type: 'day', dayKey: dk, kind: 'main', title, projectId: sel.value || null, status: 'open', createdAt: Date.now() }, dk < todayKey() ? { status: 'done', completedOn: dk } : {})), true);
+  row.dataset.id = id; const b = $('.chk', row); if (b) b.disabled = false;
+}
+
+const ACT = {
+  toggle: id => {
+    const t = getTask(id); if (!t) return;
+    if (t.status === 'done') setDone(id, false);
+    else if (t.type === 'day' && hasTrail(t)) doneModal(id);
+    else setDone(id, true);
+  },
+  donehere: (id, el) => { setDone(id, true, el.dataset.day); toast('Marked done on that day.'); },
+  wkday: (id, el) => { V.wkDay = Number(el.dataset.i); render(); },
+  confirm: id => { const t = getTask(id); if (t) patchTask(id, { confirmed: !t.confirmed }); },
+  edit: id => taskModal(id),
+  carry: id => {
+    const t = getTask(id); if (!t) return;
+    const tr = (t.trail || []).slice(); if (!tr.includes(t.dayKey)) tr.push(t.dayKey);
+    patchTask(id, { dayKey: key(addDays(parse(t.dayKey), 1)), trail: tr }); toast('Moved to tomorrow.');
+  },
+  dprev: () => { V.day = planPrev(V.day); render(); },
+  dnext: () => { V.day = planNext(V.day); render(); },
+  dtoday: () => { V.day = new Date(); V.day.setHours(0, 0, 0, 0); render(); },
+  wprev: () => { V.weekStart = addDays(V.weekStart, -7); V.wkDay = null; render(); },
+  wnext: () => { V.weekStart = addDays(V.weekStart, 7); V.wkDay = null; render(); },
+  wtoday: () => { V.weekStart = monday(new Date()); V.wkDay = null; render(); },
+  mprev: () => { V.month = new Date(V.month.getFullYear(), V.month.getMonth() - 1, 1); render(); },
+  mnext: () => { V.month = new Date(V.month.getFullYear(), V.month.getMonth() + 1, 1); render(); },
+  mtoday: () => { V.month = new Date(); render(); },
+  newmonth: () => taskModal(null, { type: 'month', monthKey: `${V.month.getFullYear()}-${pad(V.month.getMonth() + 1)}`, status: 'open', projectId: null }),
+  newproj: () => projectModal(null),
+  pedit: (id, el) => projectModal(el.closest('[data-pid]').dataset.pid),
+  preport: (id, el) => { V.reportProject = el.closest('[data-pid]').dataset.pid; V.view = 'report'; render(); },
+  print: () => window.print(),
+  csv: () => {
+    const p = proj(V.reportProject); if (!p) return;
+    const q = s => { s = s == null ? '' : String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const rows = [['Date', 'Timeframe', 'Task', 'Notes', 'Status', 'Confirmed']];
+    S.data.tasks.filter(t => t.projectId === p.id).map(t => ({ t, d: taskDate(t) })).sort((a, b) => (a.d ? +a.d : 9e15) - (b.d ? +b.d : 9e15))
+      .forEach(({ t, d }) => rows.push([d ? key(d) : '', typeLabel(t), t.title, t.notes || '', t.status, t.confirmed ? 'yes' : '']));
+    download(p.name.replace(/[^a-z0-9]+/gi, '_') + '_report.csv', rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv');
+  },
+  export: () => exportFile(false),
+  exportdl: () => exportFile(true),
+  import: () => { const f = $('#syncfile'); f.value = ''; f.click(); },
+  undo: () => undoSync(),
+  install: async () => { if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); } },
+  check: (id, el) => {
+    const k = el.dataset.ck, dk = key(V.day);
+    mutate(d => { const m = d.dayMeta[dk] = d.dayMeta[dk] || {}; m.checks = m.checks || {}; m.checks[k] = !m.checks[k]; });
+  },
+  addbtn: (id, el) => { const i = $('[data-add]', el.parentElement); if (i) addFromInput(i); }
+};
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-quick]')) { quickAdd(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { e.preventDefault(); V.view = go.dataset.go; render(); window.scrollTo(0, 0); return; }
+  const m = e.target.closest('[data-m]');
+  if (m) {
+    const a = m.dataset.m;
+    if (a === 'close') { pendingSync = null; closeModal(); }
+    else if (a === 'savetask') saveTaskModal();
+    else if (a === 'del') { const id = $('#md').dataset.tid; closeModal(); delTask(id); }
+    else if (a === 'saveproj') saveProjectModal();
+    else if (a === 'delproj') { const id = $('#md').dataset.pid; closeModal(); mutate(d => { d.projects = d.projects.filter(p => p.id !== id); d.tasks.forEach(t => { if (t.projectId === id) t.projectId = null; }); }); }
+    else if (a === 'dosync') applySync();
+    else if (a === 'qadd') saveQuickAdd();
+    else if (a === 'dodone') { const id = $('#md').dataset.tid, tk = todayKey(); let v = $('#dw-date').value || tk; if (v > tk) v = tk; closeModal(); setDone(id, true, v); }
+    else if (a === 'doundo') doUndo();
+    return;
+  }
+  const sw = e.target.closest('.sw');
+  if (sw) { $$('.sw').forEach(x => x.classList.remove('sel')); sw.classList.add('sel'); $('#md').dataset.color = sw.dataset.color; return; }
+  const b = e.target.closest('[data-act]');
+  if (!b || !$('#main').contains(b)) return;
+  const fn = ACT[b.dataset.act]; if (!fn) return;
+  e.preventDefault();
+  const row = b.closest('[data-id]');
+  fn(row ? row.dataset.id : null, b);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const t = e.target;
+  if (t.matches && t.matches('[data-add]')) { e.preventDefault(); addFromInput(t); }
+  else if (t.matches && t.matches('[data-main]')) { e.preventDefault(); saveMain(t); t.blur(); }
+  else if (t.id === 'f-title') { e.preventDefault(); saveTaskModal(); }
+  else if (t.id === 'q-title') { e.preventDefault(); saveQuickAdd(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.actChange === 'dpick') { if (t.value) { V.day = parse(t.value); render(); } }
+  else if (t.dataset.actChange === 'rproj') { V.reportProject = t.value; render(); }
+  else if (t.matches('[data-meta]')) setMeta(t.dataset.meta, t.value);
+  else if (t.matches('[data-main]')) saveMain(t);
+  else if (t.matches('[data-main-proj]')) { const i = $('[data-main]'); if (i.value.trim()) saveMain(i); }
+  else if (t.matches('[data-weekmeta]')) { const wk = t.dataset.weekmeta; mutate(d => { d.weekMeta[wk] = Object.assign(d.weekMeta[wk] || {}, { priority: t.value }); }, true); }
+  else if (t.matches('[data-devname]')) { S.meta.deviceName = t.value.trim() || guessDevice(); save(); }
+  else if (t.id === 'syncfile') { const f = t.files && t.files[0]; t.value = ''; onSyncFile(f); }
+});
+let notesTimer;
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches && t.matches('[data-notes]')) {
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(() => { const dk = t.dataset.notes; mutate(d => { if (t.value.trim()) d.notes[dk] = t.value; else delete d.notes[dk]; }, true); }, 500);
+  }
+});
+window.addEventListener('beforeunload', () => { /* flush pending notes */
+  const t = $('[data-notes]'); if (t && notesTimer) { clearTimeout(notesTimer); const dk = t.dataset.notes; if (t.value.trim()) S.data.notes[dk] = t.value; else delete S.data.notes[dk]; S.meta.updatedAt = Date.now(); save(); }
+});
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (V.view === 'sync') render(); });
+
+/* ============================== start ============================== */
+document.addEventListener('keydown', e => {
+  if (MODE !== 'desktop' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.matches && e.target.matches('input,textarea,select')) return;
+  if ($('#ov').classList.contains('open')) return;
+  const k = e.key;
+  if (k === 'ArrowLeft') step(-1);
+  else if (k === 'ArrowRight') step(1);
+  else if (k === 't' || k === 'T') goToday();
+  else if (k === 'n' || k === 'N') { e.preventDefault(); quickAdd(); }
+  else if (/^[1-7]$/.test(k)) { V.view = navItems()[Number(k) - 1][0]; render(); }
+});
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details[data-keep]')) V.restOpen = e.target.open; }, true);
+$('#fab').addEventListener('click', quickAdd);
+if (MODE === 'phone') {
+  let sx = 0, sy = 0, st = 0;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!['day', 'week', 'month'].includes(V.view) || $('#ov').classList.contains('open')) return;
+    if (e.target.closest && e.target.closest('input,textarea,select,.chips,table,.scroll')) return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 80 && Math.abs(dy) < 50 && Date.now() - st < 700) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+let lastDay = todayKey();
+function dayChanged() {
+  const k = todayKey(); if (k === lastDay) return;
+  const prev = lastDay; lastDay = k;
+  if (key(V.day) === prev) { V.day = new Date(); V.day.setHours(0, 0, 0, 0); }
+  rollForward(); render();
+}
+setInterval(dayChanged, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
+
+rollForward();
+save();
+render();
+if (/[?&]add=1/.test(location.search)) { quickAdd(); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
