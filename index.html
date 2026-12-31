@@ -19,6 +19,7 @@
 }
 body[data-section="month"]{--accent:var(--sage);--accent-d:var(--sage-d);--accent-l:var(--sage-l)}
 body[data-section="week"]{--accent:var(--taupe);--accent-d:var(--taupe-d);--accent-l:var(--taupe-l)}
+body[data-section="quarter"]{--accent:#BDB3A6;--accent-d:#5B5348;--accent-l:#F1EDE6}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--ivory);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -175,7 +176,7 @@ table.hol td{padding:7px 8px;border-bottom:1px solid var(--faint)}
 table.hol td:first-child{font-weight:800;white-space:nowrap}
 
 /* modal & toast */
-.ov{position:fixed;inset:0;background:rgba(36,34,32,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+.ov{position:fixed;inset:0;background:rgba(36,34,32,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:120}
 .ov.open{display:flex}
 .md{background:#fff;border-radius:14px;width:100%;max-width:470px;max-height:92vh;overflow:auto;padding:20px}
 .md h3{margin:0 0 12px;font-size:17px}
@@ -187,7 +188,7 @@ table.hol td:first-child{font-weight:800;white-space:nowrap}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;padding:0}
 .sw.sel{border-color:var(--ink)}
-#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;max-width:90vw;display:none;z-index:70;text-align:center}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;max-width:90vw;display:none;z-index:130;text-align:center}
 
 /* extras shared */
 .from{font-size:11px;color:var(--taupe-d);background:var(--taupe-l);border-radius:99px;padding:1px 8px;white-space:nowrap;font-weight:700}
@@ -253,6 +254,46 @@ body[data-mode="phone"] .shortcuts{display:none}
 body[data-mode="phone"] .mainrow{flex-wrap:wrap}
 body[data-mode="phone"] .mainrow input[type=text]{flex:1 1 0;min-width:0}
 body[data-mode="phone"] .mainrow select{max-width:none;flex:1 1 100%}
+/* sign-in */
+#lock{position:fixed;inset:0;background:var(--ivory);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+body.locked #lock{display:flex}
+body.locked .app,body.locked #fab,body.locked #toast{display:none!important}
+.lockbox{max-width:380px;width:100%;text-align:center}
+.lockbox h1{margin:8px 0 6px;font-size:26px}
+.lockbox .field,.lockbox .inl{text-align:left}
+.trio{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
+.trio span{font-size:11px;font-weight:800;padding:2px 10px;border-radius:99px;color:#242220}
+.pw{display:flex;gap:8px;align-items:center}
+.pw input{flex:1;min-width:0}
+.field input[type=password]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-height:38px}
+/* quarters */
+.qtabs{display:flex;gap:8px;align-items:stretch;margin:12px 0 8px;flex-wrap:wrap}
+.qtab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;font-weight:800;text-align:left;min-height:46px;color:var(--qd)}
+.qtab small{display:block;font-weight:600;color:var(--muted);font-size:11px}
+.qtab.sel{background:var(--qc);border-color:var(--qd)}
+.chip.m.sel{background:var(--sage-d);border-color:var(--sage-d);color:#fff}.chip.m.sel b{color:#fff}
+.chips.mchips{margin-bottom:0}.chips.mchips .chip{flex:1}
+.qtop{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.rings .rl{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+.mcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.mcard{cursor:pointer;margin-bottom:0!important}
+.mcard:hover{border-color:var(--accent-d)}
+.mcard h3{margin:0 0 6px;font-size:16px}
+.qsvg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px}
+.goal{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.goal b{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#242220;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:13px}
+.goal input{flex:1;min-width:0;border:0;border-bottom:1.5px solid var(--line);background:transparent;padding:8px 2px;font-size:15px}
+.gc.q .l{background:#BDB3A6}
+@media (max-width:1000px){.qtop{grid-template-columns:1fr;justify-items:center}}
+body[data-mode="phone"] .qtop{grid-template-columns:1fr;justify-items:center}
+body[data-mode="phone"] .mcards{grid-template-columns:1fr}
+body[data-mode="phone"] .qtab{flex:1 1 20%;padding:6px 4px;min-width:0;text-align:center}
+body[data-mode="phone"] .qtab small{display:none}
+body[data-mode="phone"] .qtabs .grow{flex:1 0 100%;height:0}
+body[data-mode="phone"] .qtabs .qn{flex:1 1 40%}
+body[data-mode="phone"] .qtabs .qo{flex:1 0 100%;margin-left:0!important}
 @media print{
   .side,.noprint,#toast,.ov{display:none!important}
   body{background:#fff}.main{padding:0;max-width:none}
@@ -260,7 +301,8 @@ body[data-mode="phone"] .mainrow select{max-width:none;flex:1 1 100%}
 }
 </style>
 </head>
-<body data-section="day" data-mode="phone">
+<body class="locked" data-section="day" data-mode="phone">
+<div id="lock" role="dialog" aria-modal="true" aria-label="Sign in"></div>
 <div class="app">
   <nav class="side" id="nav"></nav>
   <main class="main" id="main"></main>
@@ -274,6 +316,7 @@ body[data-mode="phone"] .mainrow select{max-width:none;flex:1 1 100%}
 (() => {
 'use strict';
 const MODE = document.body.dataset.mode === 'phone' ? 'phone' : 'desktop';
+let locked = true;
 
 /* ============================== helpers ============================== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -306,12 +349,14 @@ const IC = {
   report:'<svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M9 14v4M13 11v7M17 16v2"/></svg>',
   sync:'<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg>',
   guide:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>',
-  more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+  more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+  quarter:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 9 9h-9z"/><path d="M21 12a9 9 0 0 1-9 9v-9z"/><path d="M12 21a9 9 0 0 1-9-9h9z"/><path d="M3 12a9 9 0 0 1 9-9v9z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
 };
-const NAV_DESKTOP = [['day','Today'],['week','Week'],['month','Month'],['projects','Projects'],['report','Reports'],['sync','Sync'],['guide','Guide']];
+const NAV_DESKTOP = [['day','Today'],['week','Week'],['month','Month'],['quarter','Quarter'],['projects','Projects'],['report','Reports'],['sync','Sync'],['guide','Guide']];
 const NAV_PHONE = [['day','Today'],['week','Week'],['month','Month'],['projects','Projects'],['more','More']];
 const navItems = () => MODE === 'phone' ? NAV_PHONE : NAV_DESKTOP;
-const SEC = { day:'day', week:'week', month:'month', projects:'day', report:'week', sync:'month', guide:'day', more:'day' };
+const SEC = { day:'day', week:'week', month:'month', projects:'day', report:'week', sync:'month', guide:'day', more:'day', quarter:'quarter' };
 const PCOLORS = ['#5F684E','#A8432D','#7C6A56','#42596A','#7A4F8C','#B0537A','#3F7D5A','#5A6470'];
 
 /* 2027 public holidays, Trinidad and Tobago (same list as the printed planner) */
@@ -341,12 +386,12 @@ const holText = h => h.text || parse(h.d).toLocaleDateString('en-GB', { weekday:
 
 /* ============================== state ============================== */
 const KEY = 'focus_planner_v2', UNDO = 'focus_planner_v2_undo';
-const emptyData = () => ({ projects: [], tasks: [], dayMeta: {}, weekMeta: {}, notes: {} });
+const emptyData = () => ({ projects: [], tasks: [], dayMeta: {}, weekMeta: {}, notes: {}, quarterMeta: {} });
 function cleanData(d) {
   const o = emptyData();
   d = d && typeof d === 'object' ? d : {};
   ['projects', 'tasks'].forEach(k => { o[k] = Array.isArray(d[k]) ? d[k].filter(x => x && typeof x === 'object') : []; });
-  ['dayMeta', 'weekMeta', 'notes'].forEach(k => { o[k] = d[k] && typeof d[k] === 'object' && !Array.isArray(d[k]) ? d[k] : {}; });
+  ['dayMeta', 'weekMeta', 'notes', 'quarterMeta'].forEach(k => { o[k] = d[k] && typeof d[k] === 'object' && !Array.isArray(d[k]) ? d[k] : {}; });
   o.tasks.forEach(t => {
     if (t.type !== 'day') return;
     if (!Array.isArray(t.trail)) t.trail = [];
@@ -378,7 +423,7 @@ function loadState() {
   return s;
 }
 let S = loadState();
-const V = { view: 'day', day: new Date(), weekStart: monday(new Date()), month: new Date(), reportProject: null, refocus: null, wkDay: null, restOpen: false };
+const V = { view: 'day', day: new Date(), weekStart: monday(new Date()), month: new Date(), reportProject: null, refocus: null, wkDay: null, restOpen: false, qYear: new Date().getFullYear(), qIdx: Math.floor(new Date().getMonth() / 3) };
 V.day.setHours(0, 0, 0, 0);
 
 function save() {
@@ -450,7 +495,24 @@ function infoModal(title, html) {
 const ptag = id => { const p = proj(id); return p ? `<span class="ptag" style="background:${p.color}22;color:${p.color}">${esc(p.name)}</span>` : ''; };
 const pdot = id => { const p = proj(id); return p ? `<span class="pdot" style="background:${p.color}" title="${esc(p.name)}"></span>` : ''; };
 const projOptions = sel => '<option value="">No project</option>' + S.data.projects.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
-const band = (title, sub) => `<div class="band"><h1>${esc(title)}</h1><div class="sub">${esc(sub || '')}</div></div>`;
+const band = (title, sub, extra = '') => `<div class="band"><h1>${esc(title)}</h1><div style="display:flex;align-items:center;gap:12px"><div class="sub">${esc(sub || '')}</div>${extra}</div></div>`;
+const QCOL = ['#A9AF97', '#7C93A0', '#C9B8A6', '#9A8F82'], QCOL_D = ['#5F684E', '#42596A', '#7C6A56', '#5B5348'];
+function ringSvg(pct, size, color, label) {
+  const r = 42, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${esc(label)} ${Math.round(p)} percent"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#EAE4DA" stroke-width="10"/>${p > 0 ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>` : ''}<text x="50" y="57" text-anchor="middle" font-size="22" font-weight="800" fill="#242220">${Math.round(p)}%</text></svg>`;
+}
+function miniRing(done, total) {
+  const r = 38, c = 2 * Math.PI * r, p = total ? done / total : 0;
+  return `<svg viewBox="0 0 100 100" width="46" height="46" role="img" aria-label="${done} of ${total} done today"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="12"/>${p > 0 ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="#242220" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>` : ''}<text x="50" y="59" text-anchor="middle" font-size="28" font-weight="800" fill="#242220">${done}/${total}</text></svg>`;
+}
+function quarterDial(sel, year, size) {
+  const r = 40, c = 2 * Math.PI * r, seg = c / 4 - 6;
+  const arcs = [0, 1, 2, 3].map(i => `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${i === sel ? QCOL[i] : '#E4DDD2'}" stroke-width="${i === sel ? 16 : 11}" stroke-dasharray="${seg.toFixed(1)} ${(c - seg).toFixed(1)}" transform="rotate(${-90 + i * 90 + 2} 60 60)"/>`).join('');
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="Quarter ${sel + 1} of 4, ${year}">${arcs}<text x="60" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="${QCOL_D[sel]}">Q${sel + 1}</text><text x="60" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#8A8178">${year}</text></svg>`;
+}
+function logoSvg(size) {
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#A9AF97" stroke-width="8"/><circle cx="60" cy="60" r="38" fill="none" stroke="#C9B8A6" stroke-width="8"/><circle cx="60" cy="60" r="24" fill="none" stroke="#7C93A0" stroke-width="8"/><circle cx="60" cy="60" r="9" fill="#242220"/></svg>`;
+}
 const chk = (on, act, extra = '') => `<button class="chk ${on ? 'on' : ''}" data-act="${act}" ${extra} aria-label="Tick">${CHECK}</button>`;
 
 const fromTag = t => hasTrail(t) ? `<span class="from">from ${esc(fmtDay(parse(t.trail[0])))}</span>` : '';
@@ -491,7 +553,7 @@ function viewDay() {
   const all = S.data.tasks.filter(t => t.type === 'day' && t.dayKey === dk);
   const hol = HOL[dk], checks = m.checks || {};
   const dayName = DAYS[(d.getDay() + 6) % 7];
-  const head = band(rest ? `${dayName.toUpperCase()} · REST DAY` : dayName.toUpperCase(), fmtLong(d)) + `
+  const head = band(rest ? `${dayName.toUpperCase()} · REST DAY` : dayName.toUpperCase(), fmtLong(d), !rest && all.length ? miniRing(all.filter(t => t.status === 'done').length, all.length) : '') + `
   <div class="bar noprint">
     <button class="btn" data-act="dprev">← Prev</button>
     <button class="btn" data-act="dtoday" ${today ? 'disabled' : ''}>Today</button>
@@ -601,6 +663,7 @@ function viewWeek() {
     : `<div class="wk">${[0, 1, 2, 3, 4, 5, 6].map(dayCol).join('')}</div>`;
   const parking = W.filter(t => t.quadrant === 'parking');
   return `${band('WEEK — CONTROL VIEW', `${fmtShort(ws)} to ${fmtShort(we)}`)}
+  ${W.length ? `<div class="prog"><i style="width:${Math.round(W.filter(t => t.status === 'done').length / W.length * 100)}%"></i></div><div class="small muted" style="margin-bottom:4px">${W.filter(t => t.status === 'done').length} of ${W.length} tasks done this week</div>` : ''}
   <div class="bar noprint"><button class="btn" data-act="wprev">← Prev</button><button class="btn" data-act="wtoday">This week</button><button class="btn" data-act="wnext">Next →</button>
     <span class="grow"></span><label class="small muted" style="flex:2;display:flex;gap:8px;align-items:center;min-width:100%">Top priority this week <input type="text" class="inp" data-weekmeta="${wk}" value="${esc(wm.priority || '')}"></label></div>
   ${grid}
@@ -609,13 +672,89 @@ function viewWeek() {
     <div class="add noprint"><input type="text" placeholder="+ capture a stray thought" data-add data-fk="w-parking" data-kind="week" data-quad="parking" data-wd=""><button class="btn sm" data-act="addbtn">+</button></div></div>`;
 }
 
+function qStrip() {
+  const mi = V.month.getMonth(), qi = Math.floor(mi / 3);
+  return `<div class="qtabs noprint">${[0, 1, 2, 3].map(i => `<button class="qtab ${i === qi ? 'sel' : ''}" data-act="qjump" data-q="${i}" style="--qc:${QCOL[i]};--qd:${QCOL_D[i]}">Q${i + 1}<small>${MONTHS[i * 3].slice(0, 3)} to ${MONTHS[i * 3 + 2].slice(0, 3)}</small></button>`).join('')}<button class="btn sm qo" data-act="qopen" style="margin-left:auto;align-self:center">Quarter overview →</button></div>
+  <div class="chips mchips noprint">${[0, 1, 2].map(j => { const m = qi * 3 + j; return `<button class="chip m ${m === mi ? 'sel' : ''}" data-act="mjump" data-mi="${m}">${MONTHS[m].slice(0, 3)}</button>`; }).join('')}</div>`;
+}
+function qAdv(dir) {
+  let i = V.qIdx + dir, y = V.qYear;
+  if (i < 0) { i = 3; y--; } if (i > 3) { i = 0; y++; }
+  V.qYear = y; V.qIdx = i;
+}
+
+function viewQuarter() {
+  const y = V.qYear, qi = V.qIdx, qk = `${y}-Q${qi + 1}`;
+  const qs = new Date(y, qi * 3, 1), qe = new Date(y, qi * 3 + 3, 0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.round((qe - qs) / 864e5) + 1;
+  const elapsed = today < qs ? 0 : today > qe ? 100 : (Math.round((today - qs) / 864e5) + 1) / days * 100;
+  const inQ = t => { const d = taskDate(t); return !!d && d >= qs && d <= qe; };
+  const TQ = S.data.tasks.filter(inQ);
+  const done = TQ.filter(t => t.status === 'done').length;
+  const commits = TQ.filter(t => t.type === 'month'), conf = commits.filter(t => t.confirmed).length;
+  const qm = S.data.quarterMeta[qk] || {};
+  const hols = HOLIDAYS.filter(h => { const d = parse(h.d); return d >= qs && d <= qe; });
+
+  const FS = MODE === 'phone' ? { m: 16, t: 14, b: 14 } : { m: 9, t: 8, b: 8 };
+  /* timeline graphic */
+  const TW = 600, X = d => 10 + ((d - qs) / (qe - qs)) * (TW - 20);
+  const monthLines = [0, 1, 2].map(j => { const ms = new Date(y, qi * 3 + j, 1), x = X(ms); return `<line x1="${x}" y1="14" x2="${x}" y2="84" stroke="#D9D2C8"/><text x="${x + 5}" y="14" font-size="${FS.m}" font-weight="700" fill="#7C6A56">${MONTHS[qi * 3 + j]}</text>`; }).join('');
+  const holMarks = hols.map(h => { const x = X(parse(h.d)); return `<polygon class="qhol" points="${x},57 ${x + 6},64 ${x},71 ${x - 6},64" fill="#7C6A56"><title>${esc(h.name)} · ${esc(holText(h))}</title></polygon>`; }).join('');
+  const comMarks = commits.map(t => { const x = X(taskDate(t)); return `<circle class="qcom" cx="${x}" cy="38" r="6" fill="${t.confirmed ? '#5F684E' : '#fff'}" stroke="#5F684E" stroke-width="2"><title>${esc(t.title)}${t.confirmed ? ' (confirmed)' : ''}</title></circle>`; }).join('');
+  const todayMark = today >= qs && today <= qe ? `<line x1="${X(today)}" y1="14" x2="${X(today)}" y2="88" stroke="#42596A" stroke-width="2" stroke-dasharray="4 3"/><text x="${X(today)}" y="100" text-anchor="${X(today) > TW - 40 ? 'end' : 'middle'}" font-size="${FS.t}" font-weight="800" fill="#42596A">Today</text>` : '';
+  const timeline = `<svg class="qsvg" viewBox="0 0 ${TW} 104" role="img" aria-label="Quarter timeline">${monthLines}<line x1="10" y1="64" x2="${TW - 10}" y2="64" stroke="#C9B8A6" stroke-width="3" stroke-linecap="round"/>${holMarks}${comMarks}${todayMark}</svg>`;
+
+  /* weekly bars */
+  const wk0 = monday(qs), nW = Math.floor((qe - wk0) / (7 * 864e5)) + 1;
+  const bk = Array.from({ length: nW }, () => ({ done: 0, open: 0 }));
+  TQ.forEach(t => { const i = Math.floor((taskDate(t) - wk0) / (7 * 864e5)); if (i >= 0 && i < nW) bk[i][t.status === 'done' ? 'done' : 'open']++; });
+  const mx = Math.max(1, ...bk.map(b => b.done + b.open)), BW = 600, base = 112, bw = BW / nW;
+  const bars = bk.map((b, i) => { const hd = b.done / mx * 90, ho = b.open / mx * 90, x = i * bw + bw * 0.19, w = bw * 0.62;
+    return `<g><title>Week ${i + 1}: ${b.done} done, ${b.open} open</title><rect x="${x.toFixed(1)}" y="${(base - hd).toFixed(1)}" width="${w.toFixed(1)}" height="${hd.toFixed(1)}" fill="#5F684E" rx="2"/><rect x="${x.toFixed(1)}" y="${(base - hd - ho).toFixed(1)}" width="${w.toFixed(1)}" height="${ho.toFixed(1)}" fill="#C9B8A6" rx="2"/><text x="${(x + w / 2).toFixed(1)}" y="${base + 14}" text-anchor="middle" font-size="${FS.b}" fill="#8A8178">${i + 1}</text></g>`; }).join('');
+  const chart = TQ.length ? `<svg class="qsvg" viewBox="0 0 ${BW} 134" role="img" aria-label="Tasks per week"><line x1="0" y1="${base}" x2="${BW}" y2="${base}" stroke="#D9D2C8"/>${bars}</svg><div class="legend"><span><b style="color:#5F684E">■</b> done</span><span><b style="color:#C9B8A6">■</b> still open</span><span>Numbers are weeks of the quarter</span></div>` : '<div class="empty">Nothing is scheduled in this quarter yet.</div>';
+
+  const mcards = [0, 1, 2].map(j => {
+    const mi = qi * 3 + j, mk = `${y}-${pad(mi + 1)}`, ms = new Date(y, mi, 1), me = new Date(y, mi + 1, 0);
+    const T = S.data.tasks.filter(t => { const d = taskDate(t); return !!d && d >= ms && d <= me; });
+    const c = T.filter(t => t.type === 'month'), cf = c.filter(t => t.confirmed).length, dn = T.filter(t => t.status === 'done').length;
+    const hs = HOLIDAYS.filter(h => h.d.slice(0, 7) === mk);
+    return `<div class="card mcard" data-act="qmonth" data-mi="${mi}" role="button" tabindex="0"><h3>${MONTHS[mi]}</h3>
+      <div class="prog"><i style="width:${T.length ? Math.round(dn / T.length * 100) : 0}%"></i></div>
+      <div class="small muted">${dn} of ${T.length} tasks done</div>
+      <div class="small" style="margin-top:6px">${c.length} commitment${c.length === 1 ? '' : 's'}${c.length ? `, ${cf} confirmed` : ''}</div>
+      ${hs.length ? `<div class="small" style="margin-top:6px;color:var(--taupe-d)">${hs.map(h => '◆ ' + esc(h.name.replace(' (TBC)', ''))).join('<br>')}</div>` : ''}</div>`;
+  }).join('');
+
+  const pr = S.data.projects.map(p => { const ts = TQ.filter(t => t.projectId === p.id); return { p, n: ts.length, d: ts.filter(t => t.status === 'done').length }; }).filter(x => x.n);
+
+  return `${band(`QUARTER ${qi + 1} · ${y}`, `${MONTHS[qi * 3]} to ${MONTHS[qi * 3 + 2]}`)}
+  <div class="qtabs noprint">${[0, 1, 2, 3].map(i => `<button class="qtab ${i === qi ? 'sel' : ''}" data-act="qsel" data-q="${i}" style="--qc:${QCOL[i]};--qd:${QCOL_D[i]}">Q${i + 1}<small>${MONTHS[i * 3].slice(0, 3)} to ${MONTHS[i * 3 + 2].slice(0, 3)}</small></button>`).join('')}
+    <span class="grow"></span><button class="btn qn" data-act="qprev">← Prev</button><button class="btn qn" data-act="qtoday">This quarter</button><button class="btn qn" data-act="qnext">Next →</button><button class="btn qn" data-act="print">Print</button></div>
+  <div class="card"><div class="qtop"><div>${quarterDial(qi, y, 130)}</div>
+    <div class="rings"><div>${ringSvg(elapsed, 96, QCOL_D[qi], 'Quarter elapsed')}<div class="rl">Quarter elapsed</div></div>
+      <div>${ringSvg(TQ.length ? done / TQ.length * 100 : 0, 96, '#5F684E', 'Tasks done')}<div class="rl">Tasks done<br>${done} of ${TQ.length}</div></div>
+      <div>${ringSvg(commits.length ? conf / commits.length * 100 : 0, 96, '#7C6A56', 'Commitments confirmed')}<div class="rl">Commitments confirmed<br>${conf} of ${commits.length}</div></div></div></div></div>
+  <div class="mcards">${mcards}</div>
+  <div class="card"><h2>Quarter timeline <span class="hint">holidays and commitments</span></h2>${timeline}
+    <div class="legend"><span><b style="color:#7C6A56">◆</b> public holiday</span><span><b style="color:#5F684E">●</b> confirmed commitment</span><span><b style="color:#5F684E">○</b> not yet confirmed</span></div></div>
+  <div class="card"><h2>Tasks by week</h2>${chart}</div>
+  <div class="two" style="margin-bottom:14px"><div class="card"><h2>Quarter goals <span class="hint">up to three</span></h2>
+      ${[0, 1, 2].map(i => `<div class="goal"><b>${i + 1}</b><input type="text" data-qmeta="g${i}" value="${esc(qm['g' + i] || '')}" placeholder="${['The outcome that matters most', 'Second goal', 'Third goal'][i]}"></div>`).join('')}</div>
+    <div class="card"><h2>Quarter review <span class="hint">fill in at the end</span></h2>
+      ${[['worked', 'What worked'], ['change', 'What to change'], ['carry', 'Carry into the next quarter']].map(([k, l]) => `<div class="field" style="margin-bottom:8px"><label>${l}</label><textarea class="inp" style="min-height:62px" data-qmeta="${k}">${esc(qm[k] || '')}</textarea></div>`).join('')}</div></div>
+  ${pr.length ? `<div class="card"><h2>Projects this quarter</h2>${pr.map(x => `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><span class="ptag" style="background:${x.p.color}22;color:${x.p.color}">${esc(x.p.name)}</span><span class="small muted">${x.d} of ${x.n} done</span></div><div class="prog"><i style="width:${Math.round(x.d / x.n * 100)}%;background:${x.p.color}"></i></div></div>`).join('')}</div>` : ''}`;
+}
+
 function viewMonth() {
   const mk = `${V.month.getFullYear()}-${pad(V.month.getMonth() + 1)}`;
   const items = S.data.tasks.filter(t => t.type === 'month' && t.monthKey === mk).sort((a, b) => (a.dueDate || '9').localeCompare(b.dueDate || '9'));
   const hols = HOLIDAYS.filter(h => h.d.slice(0, 7) === mk);
   return `${band(MONTHS[V.month.getMonth()].toUpperCase() + ' ' + V.month.getFullYear(), 'Monthly commitment tracker')}
+  ${qStrip()}
   <div class="bar noprint"><button class="btn" data-act="mprev">← Prev</button><button class="btn" data-act="mtoday">This month</button><button class="btn" data-act="mnext">Next →</button><span class="grow"></span><button class="btn pri" data-act="newmonth">+ Commitment</button></div>
   <div class="card"><h2>Commitments <span class="hint">Tick = confirmed or booked, not done. Only things that need coordination.</span></h2>
+    ${items.length ? `<div class="prog"><i style="width:${Math.round(items.filter(t => t.confirmed).length / items.length * 100)}%"></i></div><div class="small muted" style="margin-bottom:8px">${items.filter(t => t.confirmed).length} of ${items.length} confirmed</div>` : ''}
     ${hols.map(h => `<div class="mrow hol"><span></span><span class="d">${esc(holText(h))}</span><span>${esc(h.name)}${h.obs ? ` <span class="muted small">(obs. ${esc(parse(h.obs).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' }))})</span>` : ''}${h.note ? ` <span class="muted small">· ${esc(h.note)}</span>` : ''}</span><span class="ptag" style="background:var(--sage);color:var(--ink)">Public holiday</span><span></span></div>`).join('')}
     ${items.map(t => `<div class="mrow" data-id="${t.id}">${chk(t.confirmed, 'confirm')}
       <span class="d">${t.dueDate ? esc(parse(t.dueDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })) : '—'}</span>
@@ -662,7 +801,7 @@ function viewReport() {
   }
   return `${head}<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><span class="ptag" style="background:${p.color}22;color:${p.color};font-size:14px">${esc(p.name)}</span><div class="small muted" style="margin-top:6px">${esc(p.description || '')}</div></div><div class="small muted" style="text-align:right">Generated ${esc(fmtLong(new Date()))}${start ? `<br>Start: ${esc(fmtShort(start))}` : ''}${target ? `<br>Target: <b>${esc(fmtShort(target))}</b>` : ''}</div></div>
     ${status ? `<div class="banner info">${esc(status)}</div>` : ''}
-    <div class="stats"><div class="stat"><b>${rows.length}</b><span>Tasks</span></div><div class="stat"><b>${done}</b><span>Done</span></div><div class="stat"><b>${open}</b><span>Open</span></div><div class="stat"><b>${rows.length ? Math.round(done / rows.length * 100) : 0}%</b><span>Complete</span></div></div>
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div>${ringSvg(rows.length ? done / rows.length * 100 : 0, 96, p.color, 'Complete')}</div><div class="stats" style="flex:1;min-width:260px"><div class="stat"><b>${rows.length}</b><span>Tasks</span></div><div class="stat"><b>${done}</b><span>Done</span></div><div class="stat"><b>${open}</b><span>Open</span></div><div class="stat"><b>${rows.length ? Math.round(done / rows.length * 100) : 0}%</b><span>Complete</span></div></div></div>
     <h2>Timeline</h2>
     <div class="tl"><div class="track"></div>${dated.map(r => `<div class="pt" style="left:${pos(+r.date)}%;background:${r.t.status === 'done' ? 'var(--ok)' : 'var(--taupe-d)'}" title="${esc(r.t.title)} · ${esc(fmtShort(r.date))}"></div>`).join('')}
       <div class="mk today" style="left:${pos(+today)}%">Today</div>${target ? `<div class="mk" style="left:${pos(+target)}%">Target</div>` : ''}</div>
@@ -673,6 +812,15 @@ function viewReport() {
 }
 
 let installEvt = null;
+function signInCard() {
+  if (!auth) return '<div class="card"><h2>Sign-in</h2><p class="small muted">Sign-in needs a secure (https) address, so it is not available here.</p></div>';
+  const rem = rememberActive();
+  return `<div class="card"><h2>Sign-in</h2><dl class="kv"><dt>Signed in as</dt><dd><b>${esc(auth.display)}</b></dd>
+    <dt>Stay signed in</dt><dd>${rem ? 'Yes, until ' + esc(fmtShort(new Date(auth.rememberUntil))) : 'No, asks each time the app is reopened'}</dd>
+    <dt>Auto-lock</dt><dd><select class="inp" style="width:auto" data-autolock>${[[0, 'Never while the app stays open'], [5, 'After 5 minutes away'], [15, 'After 15 minutes away'], [60, 'After 1 hour away']].map(([v, l]) => `<option value="${v}" ${auth.autoLock === v ? 'selected' : ''}>${l}</option>`).join('')}</select></dd></dl>
+    <div class="bar" style="margin-bottom:0"><button class="btn" data-lock="now">Lock now</button><button class="btn" data-act="changecode">Change name or code</button></div>
+    <p class="small muted">The code locks the app on this device. It does not encrypt your data or your sync files.</p></div>`;
+}
 function viewSync() {
   const m = S.meta, d = S.data, size = sizeOf(d);
   const snap = readUndo();
@@ -692,21 +840,24 @@ function viewSync() {
     <li><b>Before you start working</b> on any device: Choose sync file, pick the newest file in that folder, read the confirmation, then confirm.</li>
     <li><b>When you finish</b>: Save sync file and put it in the same folder. On Android choose <i>Drive</i> in the share sheet. On a laptop, save straight into the Drive folder.</li>
     <li>Device names are on every file and in the file name, so you can tell which is which.</li></ol>
-    <p class="small muted">Dates come from each device's clock. If a clock is wrong, a good file can be refused or a stale one accepted, so keep automatic date and time switched on.</p></div>`;
+    <p class="small muted">Dates come from each device's clock. If a clock is wrong, a good file can be refused or a stale one accepted, so keep automatic date and time switched on.</p></div>
+  ${signInCard()}`;
 }
 
 function viewGuide() {
   return `${band('HOW THIS PLANNER WORKS', 'Read before you start')}
   <div class="gcards" style="margin-top:14px">
+  <div class="gc q"><div class="l">QUARTER</div><div class="b"><h3>FOUR QUARTERS</h3>The year is split into Q1 to Q4, as in the printed planner. Each quarter page shows how far through you are, what is done, your holidays and commitments on a timeline, up to three quarter goals, and a short review to fill in at the end.</div></div>
   <div class="gc m"><div class="l">MONTH</div><div class="b"><h3>COMMITMENT TRACKER</h3>Only things that need coordination or lock-in: appointments, deadlines, bills, RSVPs. Tick the box once it is CONFIRMED, not once it is done. If someone owes you a reply, note it under Waiting On. The month's public holidays are listed at the top.</div></div>
   <div class="gc w"><div class="l">WEEK</div><div class="b"><h3>CONTROL VIEW</h3>FIXED = non-negotiable, and anything dated that week on the Month page appears here automatically. TOP 3 = the only things you commit to move that day, so it stops at three. FLEXIBLE = can slide to another day. PARKING LOT = anything that pops into your head that is not this week's problem.</div></div>
   <div class="gc d"><div class="l">DAY</div><div class="b"><h3>EXECUTION</h3>Carried from yesterday, your Main Thing (the one task that makes the day a win), then two Timed Anchors with micro to-dos and built-in check-ins for water, meds, lunch and outside time. Below that: projects assigned today, a brain dump, and a no-guilt list of what carries to tomorrow. Anything unfinished moves to the next day by itself. Saturday and Sunday are no-judgement rest days: only gentle check-ins and optional extras.</div></div></div>
   <div class="card"><h2>If you did it earlier than you ticked it</h2>Open the day you actually did it and tap <b>Done this day</b> under "Moved forward from this day". Or tick the task where it sits now and choose the real date. Reports use the day it was done.</div>
   <div class="card"><h2>This planner is undated on purpose</h2>A missed day should not leave a gap that reads as failure. Open any date, in any order.</div>
+  <div class="card"><h2>Sign-in</h2>Each device has its own sign-in name and code. Use the same name on every device so sync files show who they belong to. The code locks the app on that device. It does not encrypt your data, and a forgotten code cannot be recovered. Your data can be restored from a sync file.</div>
   <div class="card"><h2>2027 public holidays <span class="hint">Trinidad and Tobago</span></h2><table class="hol">
     ${HOLIDAYS.map(h => `<tr><td>${esc(holText(h))}${h.d.slice(5, 7) ? ' ' + MONTHS[+h.d.slice(5, 7) - 1].slice(0, 3) : ''}</td><td>${esc(h.name)}</td><td class="muted small">${h.obs ? 'Observed ' + esc(parse(h.obs).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })) : esc(h.note || '')}</td></tr>`).join('')}</table>
     <p class="small muted">A holiday on a Sunday is observed the following Monday.</p></div>
-  ${MODE === 'desktop' ? `<div class="card"><h2>Keyboard shortcuts</h2><div class="shortcuts"><span><kbd>←</kbd> <kbd>→</kbd></span><span>Previous / next day, week or month</span><span><kbd>T</kbd></span><span>Jump to today, this week or this month</span><span><kbd>N</kbd></span><span>Quick add</span><span><kbd>1</kbd>–<kbd>7</kbd></span><span>Switch screens</span></div></div>` : `<div class="card"><h2>On your phone</h2>Swipe left or right on Today, Week and Month to move between days. The round + button adds a task from anywhere. Long-press the app icon for Quick add.</div>`}`;
+  ${MODE === 'desktop' ? `<div class="card"><h2>Keyboard shortcuts</h2><div class="shortcuts"><span><kbd>←</kbd> <kbd>→</kbd></span><span>Previous / next day, week or month</span><span><kbd>T</kbd></span><span>Jump to today, this week or this month</span><span><kbd>N</kbd></span><span>Quick add</span><span><kbd>1</kbd>–<kbd>8</kbd></span><span>Switch screens</span></div></div>` : `<div class="card"><h2>On your phone</h2>Swipe left or right on Today, Week and Month to move between days. The round + button adds a task from anywhere. Long-press the app icon for Quick add.</div>`}`;
 }
 
 function viewMore() {
@@ -714,26 +865,30 @@ function viewMore() {
   const warn = unsaved() && hasData();
   return `${band('MORE', S.meta.deviceName)}
   <div style="margin-top:14px">
+  ${item('quarter', 'quarter', 'Quarter overview', 'Four quarters, goals and review')}
   ${item('report', 'report', 'Reports', 'Project tasks and timeline, print or CSV')}
   ${item('sync', 'sync', 'Sync', warn ? '<b class="no">Changes not saved to a sync file yet</b>' : 'Save or receive a sync file')}
   ${item('guide', 'guide', 'Guide', 'How the planner works and 2027 holidays')}
+  ${auth ? `<button class="btn" data-lock="now" style="width:100%;margin-bottom:10px">Lock now (signed in as ${esc(auth.display)})</button>` : ''}
   ${installEvt ? '<button class="btn pri" data-act="install" style="width:100%">Install Focus Planner on this phone</button>' : ''}</div>`;
 }
 
-const VIEWS = { day: viewDay, week: viewWeek, month: viewMonth, projects: viewProjects, report: viewReport, sync: viewSync, guide: viewGuide, more: viewMore };
+const VIEWS = { day: viewDay, week: viewWeek, month: viewMonth, projects: viewProjects, report: viewReport, sync: viewSync, guide: viewGuide, more: viewMore, quarter: viewQuarter };
 
-const activeNav = id => MODE === 'phone' && id === 'more' ? ['more', 'report', 'sync', 'guide'].includes(V.view) : V.view === id;
+const activeNav = id => MODE === 'phone' && id === 'more' ? ['more', 'report', 'sync', 'guide'].includes(V.view) : MODE === 'phone' && id === 'month' ? ['month', 'quarter'].includes(V.view) : V.view === id;
 function renderNav() {
   const dotId = MODE === 'phone' ? 'more' : 'sync';
   $('#nav').innerHTML = `<div class="brand"><span class="mk"></span>Focus Planner</div>` +
     navItems().map(([id, l]) => `<button class="nav ${activeNav(id) ? 'active' : ''}" data-go="${id}">${IC[id]}<span>${l}</span>${id === dotId ? '<i class="dot"></i>' : ''}</button>`).join('') +
-    (MODE === 'desktop' ? `<button class="nav" data-quick="1" style="margin-top:10px;border:1px dashed var(--line)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Quick add</span><kbd class="kbd">N</kbd></button>` : '');
+    (MODE === 'desktop' ? `<button class="nav" data-quick="1" style="margin-top:10px;border:1px dashed var(--line)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Quick add</span><kbd class="kbd">N</kbd></button>${auth ? `<div style="margin-top:auto;padding:6px 0 0"><div class="small muted" style="margin:0 6px 6px">Signed in as <b style="color:var(--ink)">${esc(auth.display)}</b></div><button class="nav" data-lock="now" style="border:1px solid var(--line)">${IC.lock}<span>Lock now</span></button></div>` : ''}` : '');
   refreshDot();
 }
 function render() {
+  if (locked) return;
   document.body.dataset.section = V.view === 'day' && isWeekend(V.day) ? 'month' : SEC[V.view];
   renderNav();
-  const back = MODE === 'phone' && ['report', 'sync', 'guide'].includes(V.view) ? '<div class="bar noprint" style="margin-top:0"><button class="btn sm" data-go="more" style="flex:0 0 auto">← More</button></div>' : '';
+  const back = MODE === 'phone' && ['report', 'sync', 'guide'].includes(V.view) ? '<div class="bar noprint" style="margin-top:0"><button class="btn sm" data-go="more" style="flex:0 0 auto">← More</button></div>'
+    : MODE === 'phone' && V.view === 'quarter' ? '<div class="bar noprint" style="margin-top:0"><button class="btn sm" data-go="month" style="flex:0 0 auto">← Month</button></div>' : '';
   $('#main').innerHTML = back + VIEWS[V.view]();
   if (V.refocus) { const el = $(`[data-fk="${V.refocus}"]`); if (el) el.focus(); V.refocus = null; }
 }
@@ -758,6 +913,7 @@ function goToday() {
   if (V.view === 'day') { V.day = new Date(); V.day.setHours(0, 0, 0, 0); }
   else if (V.view === 'week') { V.weekStart = monday(new Date()); V.wkDay = null; }
   else if (V.view === 'month') V.month = new Date();
+  else if (V.view === 'quarter') { const n = new Date(); V.qYear = n.getFullYear(); V.qIdx = Math.floor(n.getMonth() / 3); }
   else return;
   render();
 }
@@ -765,6 +921,7 @@ function step(dir) {
   if (V.view === 'day') V.day = addDays(V.day, dir);
   else if (V.view === 'week') { V.weekStart = addDays(V.weekStart, dir * 7); V.wkDay = null; }
   else if (V.view === 'month') V.month = new Date(V.month.getFullYear(), V.month.getMonth() + dir, 1);
+  else if (V.view === 'quarter') qAdv(dir);
   else return;
   render();
 }
@@ -849,7 +1006,7 @@ function saveProjectModal() {
 /* ============================== sync ============================== */
 function buildExport() {
   const data = S.data, size = sizeOf(data);
-  const payload = { app: 'focus-planner', version: 2, device: { id: S.meta.deviceId, name: S.meta.deviceName }, updatedAt: S.meta.updatedAt, exportedAt: Date.now(), dataBytes: size, counts: { tasks: data.tasks.length, projects: data.projects.length }, data };
+  const payload = { app: 'focus-planner', version: 2, owner: auth ? auth.display : '', device: { id: S.meta.deviceId, name: S.meta.deviceName }, updatedAt: S.meta.updatedAt, exportedAt: Date.now(), dataBytes: size, counts: { tasks: data.tasks.length, projects: data.projects.length }, data };
   const d = new Date();
   const stamp = `${key(d).replace(/-/g, '')}-${pad(d.getHours())}${pad(d.getMinutes())}`;
   const slug = S.meta.deviceName.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'device';
@@ -893,11 +1050,12 @@ async function onSyncFile(file) {
     infoModal('Not a sync file', '<p>That file is not a Focus Planner sync file. Nothing was changed.</p>'); return;
   }
   const data = cleanData(obj.data);
-  const inc = { name: String((obj.device && obj.device.name) || 'Unknown device').slice(0, 60), id: obj.device && obj.device.id, updatedAt: Number(obj.updatedAt) || 0, size: sizeOf(data), tasks: data.tasks.length, projects: data.projects.length };
+  const inc = { owner: String(obj.owner || '').slice(0, 60), name: String((obj.device && obj.device.name) || 'Unknown device').slice(0, 60), id: obj.device && obj.device.id, updatedAt: Number(obj.updatedAt) || 0, size: sizeOf(data), tasks: data.tasks.length, projects: data.projects.length };
   const loc = { updatedAt: S.meta.updatedAt, size: sizeOf(S.data) };
   const newer = inc.updatedAt > loc.updatedAt, larger = inc.size > loc.size;
   const table = `<table class="cmp"><tr><th></th><th>Sync file</th><th>This device</th><th></th></tr>
     <tr><td>From</td><td><b>${esc(inc.name)}</b></td><td>${esc(S.meta.deviceName)}</td><td></td></tr>
+    <tr><td>Sign-in name</td><td>${esc(inc.owner || 'not recorded')}</td><td>${esc(auth ? auth.display : 'none')}</td><td></td></tr>
     ${cmpRow('Date of last update', esc(fmtStamp(inc.updatedAt)), esc(fmtStamp(loc.updatedAt)), newer).replace('<td class="', '<td title="Must be newer" class="')}
     ${cmpRow('Size', esc(exactBytes(inc.size)), esc(exactBytes(loc.size)), larger).replace('<td class="', '<td title="Must be larger" class="')}
     <tr><td>Contents</td><td>${inc.tasks} tasks, ${inc.projects} projects</td><td>${S.data.tasks.length} tasks, ${S.data.projects.length} projects</td><td></td></tr></table>`;
@@ -908,8 +1066,9 @@ async function onSyncFile(file) {
       ${inc.id === S.meta.deviceId ? '<p class="small muted">This file was saved on this device.</p>' : ''}`);
     return;
   }
+  const ownerWarn = inc.owner && auth && normName(inc.owner) !== auth.name ? '<div class="banner warn">This file was saved under a different sign-in name (' + esc(inc.owner) + '). Check that it is yours before confirming.</div>' : '';
   const risk = unsaved() && hasData() ? '<div class="banner warn">This device has changes that are not in any sync file. They will be replaced. You can undo right after.</div>' : '';
-  openModal(`<h3>Sync from ${esc(inc.name)}?</h3>${table}${risk}
+  openModal(`<h3>Sync from ${esc(inc.name)}?</h3>${table}${ownerWarn}${risk}
     <p class="small muted">This replaces everything on this device with the contents of the file. The current data is kept for one undo.</p>
     <div class="acts"><button class="btn" data-m="close">Cancel</button><button class="btn pri" data-m="dosync">Confirm sync</button></div>`);
   pendingSync = { data, inc };
@@ -981,6 +1140,15 @@ const ACT = {
   },
   donehere: (id, el) => { setDone(id, true, el.dataset.day); toast('Marked done on that day.'); },
   wkday: (id, el) => { V.wkDay = Number(el.dataset.i); render(); },
+  qjump: (id, el) => { V.month = new Date(V.month.getFullYear(), Number(el.dataset.q) * 3, 1); render(); },
+  mjump: (id, el) => { V.month = new Date(V.month.getFullYear(), Number(el.dataset.mi), 1); render(); },
+  qopen: () => { V.qYear = V.month.getFullYear(); V.qIdx = Math.floor(V.month.getMonth() / 3); V.view = 'quarter'; render(); window.scrollTo(0, 0); },
+  qmonth: (id, el) => { V.month = new Date(V.qYear, Number(el.dataset.mi), 1); V.view = 'month'; render(); window.scrollTo(0, 0); },
+  qsel: (id, el) => { V.qIdx = Number(el.dataset.q); render(); },
+  qprev: () => { qAdv(-1); render(); },
+  qnext: () => { qAdv(1); render(); },
+  qtoday: () => { const n = new Date(); V.qYear = n.getFullYear(); V.qIdx = Math.floor(n.getMonth() / 3); render(); },
+  changecode: () => codeModal(),
   confirm: id => { const t = getTask(id); if (t) patchTask(id, { confirmed: !t.confirmed }); },
   edit: id => taskModal(id),
   carry: id => {
@@ -1023,6 +1191,14 @@ const ACT = {
 };
 
 document.addEventListener('click', e => {
+  const lk = e.target.closest('[data-lock]');
+  if (lk) {
+    e.preventDefault(); const a = lk.dataset.lock;
+    if (a === 'show') { const inp = lk.previousElementSibling; inp.type = inp.type === 'password' ? 'text' : 'password'; lk.textContent = inp.type === 'password' ? 'Show' : 'Hide'; }
+    else if (a === 'forgot') forgotModal();
+    else if (a === 'now') lockNow();
+    return;
+  }
   if (e.target.closest('[data-quick]')) { quickAdd(); return; }
   const go = e.target.closest('[data-go]');
   if (go) { e.preventDefault(); V.view = go.dataset.go; render(); window.scrollTo(0, 0); return; }
@@ -1036,6 +1212,12 @@ document.addEventListener('click', e => {
     else if (a === 'delproj') { const id = $('#md').dataset.pid; closeModal(); mutate(d => { d.projects = d.projects.filter(p => p.id !== id); d.tasks.forEach(t => { if (t.projectId === id) t.projectId = null; }); }); }
     else if (a === 'dosync') applySync();
     else if (a === 'qadd') saveQuickAdd();
+    else if (a === 'savecode') saveCode();
+    else if (a === 'erase') {
+      if ($('#er-text').value.trim().toUpperCase() !== 'ERASE') { toast('Type ERASE to confirm.'); return; }
+      try { localStorage.removeItem(KEY); localStorage.removeItem(UNDO); localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(SESS_KEY); } catch (e2) {}
+      location.reload();
+    }
     else if (a === 'dodone') { const id = $('#md').dataset.tid, tk = todayKey(); let v = $('#dw-date').value || tk; if (v > tk) v = tk; closeModal(); setDone(id, true, v); }
     else if (a === 'doundo') doUndo();
     return;
@@ -1065,6 +1247,8 @@ document.addEventListener('change', e => {
   else if (t.matches('[data-main]')) saveMain(t);
   else if (t.matches('[data-main-proj]')) { const i = $('[data-main]'); if (i.value.trim()) saveMain(i); }
   else if (t.matches('[data-weekmeta]')) { const wk = t.dataset.weekmeta; mutate(d => { d.weekMeta[wk] = Object.assign(d.weekMeta[wk] || {}, { priority: t.value }); }, true); }
+  else if (t.matches('[data-qmeta]')) { const qk = `${V.qYear}-Q${V.qIdx + 1}`, f = t.dataset.qmeta; mutate(d => { const q = d.quarterMeta[qk] = d.quarterMeta[qk] || {}; q[f] = t.value; }, true); }
+  else if (t.matches('[data-autolock]')) { auth.autoLock = Number(t.value); saveAuth(); toast('Auto-lock updated.'); }
   else if (t.matches('[data-devname]')) { S.meta.deviceName = t.value.trim() || guessDevice(); save(); }
   else if (t.id === 'syncfile') { const f = t.files && t.files[0]; t.value = ''; onSyncFile(f); }
 });
@@ -1091,7 +1275,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'ArrowRight') step(1);
   else if (k === 't' || k === 'T') goToday();
   else if (k === 'n' || k === 'N') { e.preventDefault(); quickAdd(); }
-  else if (/^[1-7]$/.test(k)) { V.view = navItems()[Number(k) - 1][0]; render(); }
+  else if (/^[1-8]$/.test(k)) { const it = navItems()[Number(k) - 1]; if (it) { V.view = it[0]; render(); } }
 });
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details[data-keep]')) V.restOpen = e.target.open; }, true);
 $('#fab').addEventListener('click', quickAdd);
@@ -1107,18 +1291,146 @@ if (MODE === 'phone') {
 }
 let lastDay = todayKey();
 function dayChanged() {
+  if (locked) return;
   const k = todayKey(); if (k === lastDay) return;
   const prev = lastDay; lastDay = k;
   if (key(V.day) === prev) { V.day = new Date(); V.day.setHours(0, 0, 0, 0); }
   rollForward(); render();
 }
 setInterval(dayChanged, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) dayChanged(); });
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (!locked && auth && !rememberActive() && auth.autoLock > 0 && hiddenAt && Date.now() - hiddenAt > auth.autoLock * 60000) { lockNow(); return; }
+  dayChanged();
+});
 
-rollForward();
-save();
-render();
-if (/[?&]add=1/.test(location.search)) { quickAdd(); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+/* ============================== sign-in ============================== */
+const AUTH_KEY = 'focus_planner_auth_v1', SESS_KEY = 'focus_planner_unlocked';
+let auth = null;
+try { auth = JSON.parse(localStorage.getItem(AUTH_KEY)); } catch (e) { auth = null; }
+if (!auth || !auth.hash || !auth.salt) auth = null;
+const saveAuth = () => { try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) {} };
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const normName = n => String(n).trim().toLowerCase().replace(/\s+/g, ' ');
+const rememberActive = () => !!(auth && auth.rememberUntil > Date.now());
+async function hashCode(code, salt, iter) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(salt), iterations: iter }, k, 256));
+}
+function lockShell(inner) {
+  locked = true; document.body.classList.add('locked');
+  $('#lock').innerHTML = `<div class="lockbox">${logoSvg(104)}<h1>Focus Planner</h1><div class="trio"><span style="background:var(--sage)">Month</span><span style="background:var(--taupe)">Week</span><span style="background:var(--blue)">Day</span></div>${inner}</div>`;
+}
+function showSetup() {
+  lockShell(`<p class="muted">Create your sign-in for this device. You will use it each time you open the app.</p>
+    <form id="f-setup" novalidate>
+      <div class="field"><label>Sign-in name</label><input type="text" id="s-name" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label>Code <span style="text-transform:none;letter-spacing:0;font-weight:500">(at least 4 characters)</span></label><div class="pw"><input type="password" id="s-code" autocomplete="new-password"><button type="button" class="btn sm" data-lock="show">Show</button></div></div>
+      <div class="field"><label>Confirm code</label><input type="password" id="s-code2" autocomplete="new-password"></div>
+      <div class="banner warn" id="s-err" hidden></div>
+      <button class="btn pri" style="width:100%" type="submit">Create sign-in</button>
+    </form>
+    <p class="small muted" style="margin-top:12px">The code locks the app on this device and cannot be recovered if forgotten. It does not encrypt your data. Use the same name on every device.</p>`);
+  setTimeout(() => { const f = $('#s-name'); if (f) f.focus(); }, 50);
+}
+function showSignIn() {
+  lockShell(`<p class="muted">Welcome back${auth ? ', ' + esc(auth.display) : ''}.</p>
+    <form id="f-signin" novalidate>
+      <div class="field"><label>Sign-in name</label><input type="text" id="l-name" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(auth ? auth.display : '')}"></div>
+      <div class="field"><label>Code</label><div class="pw"><input type="password" id="l-code" autocomplete="current-password"><button type="button" class="btn sm" data-lock="show">Show</button></div></div>
+      <label class="inl"><input type="checkbox" id="l-remember"> Keep me signed in on this device for 7 days</label>
+      <div class="banner warn" id="l-err" hidden></div>
+      <button class="btn pri" style="width:100%" type="submit">Sign in</button>
+    </form>
+    <p class="small"><a href="#" data-lock="forgot">Forgot your code?</a></p>`);
+  setTimeout(() => { const c = $('#l-code'); if (c) c.focus(); }, 50);
+}
+function unlock() { locked = false; document.body.classList.remove('locked'); $('#lock').innerHTML = ''; startApp(); }
+function lockNow() {
+  if (!auth) return;
+  try { sessionStorage.removeItem(SESS_KEY); } catch (e) {}
+  auth.rememberUntil = 0; saveAuth(); closeModal();
+  $('#main').innerHTML = ''; showSignIn();
+}
+function forgotModal() {
+  openModal(`<h3>Forgot your code?</h3><p>A forgotten code cannot be recovered. The only way back in is to erase the planner data on this device and start again.</p>
+    <p class="small muted">If you have a sync file in Google Drive, you can restore everything from it after creating a new sign-in.</p>
+    <div class="field"><label>Type ERASE to confirm</label><input type="text" id="er-text" autocomplete="off" autocapitalize="characters"></div>
+    <div class="acts"><button class="btn" data-m="close">Cancel</button><button class="btn danger" data-m="erase">Erase this device</button></div>`);
+}
+function codeModal() {
+  openModal(`<h3>Change sign-in name or code</h3>
+    <div class="field"><label>Current code</label><input type="password" id="c-cur" autocomplete="current-password"></div>
+    <div class="field"><label>Sign-in name</label><input type="text" id="c-name" value="${esc(auth.display)}"></div>
+    <div class="field"><label>New code <span style="text-transform:none;letter-spacing:0;font-weight:500">(blank keeps the current one)</span></label><input type="password" id="c-new" autocomplete="new-password"></div>
+    <div class="field"><label>Confirm new code</label><input type="password" id="c-new2" autocomplete="new-password"></div>
+    <div class="banner warn" id="c-err" hidden></div>
+    <div class="acts"><button class="btn" data-m="close">Cancel</button><button class="btn pri" data-m="savecode">Save</button></div>`);
+}
+async function saveCode() {
+  const err = $('#c-err'), bad = m => { err.textContent = m; err.hidden = false; };
+  err.hidden = true;
+  const cur = $('#c-cur').value, name = $('#c-name').value.trim(), n1 = $('#c-new').value, n2 = $('#c-new2').value;
+  if (!cur || await hashCode(cur, auth.salt, auth.iter) !== auth.hash) return bad('The current code is not right.');
+  if (name.length < 2) return bad('Enter a sign-in name.');
+  if (n1 && n1.length < 4) return bad('The new code needs at least 4 characters.');
+  if (n1 !== n2) return bad('The new codes do not match.');
+  auth.display = name; auth.name = normName(name);
+  if (n1) { auth.salt = b64(crypto.getRandomValues(new Uint8Array(16))); auth.hash = await hashCode(n1, auth.salt, auth.iter); }
+  saveAuth(); closeModal(); render(); toast('Sign-in updated.');
+}
+document.addEventListener('submit', async e => {
+  const f = e.target;
+  if (f.id === 'f-setup') {
+    e.preventDefault();
+    const name = $('#s-name').value.trim(), c1 = $('#s-code').value, c2 = $('#s-code2').value, err = $('#s-err');
+    const bad = m => { err.textContent = m; err.hidden = false; };
+    err.hidden = true;
+    if (name.length < 2) return bad('Enter a sign-in name.');
+    if (c1.length < 4) return bad('The code needs at least 4 characters.');
+    if (c1 !== c2) return bad('The two codes do not match.');
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iter = 150000;
+    auth = { display: name, name: normName(name), salt, iter, hash: await hashCode(c1, salt, iter), created: Date.now(), failed: 0, lockUntil: 0, rememberUntil: 0, autoLock: 15 };
+    saveAuth(); try { sessionStorage.setItem(SESS_KEY, '1'); } catch (e2) {}
+    unlock();
+  } else if (f.id === 'f-signin') {
+    e.preventDefault();
+    const err = $('#l-err'), show = m => { err.textContent = m; err.hidden = false; };
+    err.hidden = true;
+    const code = $('#l-code').value;
+    const wait = Math.ceil((auth.lockUntil - Date.now()) / 1000);
+    if (wait > 0) return show(`Too many tries. Wait ${wait} seconds and try again.`);
+    if (!code) return show('Enter your code.');
+    const h = await hashCode(code, auth.salt, auth.iter);
+    if (normName($('#l-name').value) === auth.name && h === auth.hash) {
+      auth.failed = 0; auth.lockUntil = 0; auth.rememberUntil = $('#l-remember').checked ? Date.now() + 7 * 864e5 : 0; saveAuth();
+      try { sessionStorage.setItem(SESS_KEY, '1'); } catch (e2) {}
+      unlock();
+    } else {
+      auth.failed = (auth.failed || 0) + 1;
+      if (auth.failed >= 5) auth.lockUntil = Date.now() + Math.min(600, 30 * 2 ** (auth.failed - 5)) * 1000;
+      saveAuth();
+      show(auth.failed >= 5 ? 'That does not match. Too many tries, so wait before trying again.' : 'That name and code do not match.');
+      $('#l-code').value = ''; $('#l-code').focus();
+    }
+  }
+});
+
+/* ============================== start ============================== */
+let pendingAdd = /[?&]add=1/.test(location.search);
+function startApp() {
+  dayChanged();
+  rollForward();
+  save();
+  render();
+  if (pendingAdd) { pendingAdd = false; quickAdd(); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+}
+if (!(window.crypto && crypto.subtle)) { auth = null; locked = false; document.body.classList.remove('locked'); startApp(); }
+else if (!auth) showSetup();
+else if ((() => { try { return sessionStorage.getItem(SESS_KEY) === '1'; } catch (e) { return false; } })() || rememberActive()) unlock();
+else showSignIn();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
