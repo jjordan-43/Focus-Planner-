@@ -1,11 +1,11 @@
 {
-  "name": "Focus Planner",
-  "short_name": "Focus",
+  "name": "Focus Planner for Desktop",
+  "short_name": "Focus Desktop",
   "description": "Monthly commitments, weekly control and daily execution, with projects and reports.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#FAF6EF",
   "theme_color": "#7C93A0",
   "categories": [
@@ -29,21 +29,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Quick add",
-      "short_name": "Quick add",
-      "url": "./?add=1",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png",
-          "purpose": "any"
-        }
-      ]
     }
   ]
 }
